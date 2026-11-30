@@ -1,0 +1,67 @@
+name: Fix restaurant URLs in data files
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fix slugs
+        run: |
+          cat > /tmp/fix.py <<'PY'
+          import os, re, glob, json, unicodedata
+
+          dirs = {os.path.basename(d) for d in glob.glob('restaurants/*-menu')}
+
+          def norm(x):
+              x = x.replace('l&b', 'lb').replace('&amp;', 'and').replace('&', 'and')
+              x = unicodedata.normalize('NFKD', x)
+              x = ''.join(c for c in x if not unicodedata.combining(c))
+              return re.sub(r'-+', '-', x)
+
+          def fix_value(v):
+              slash = v.startswith('/')
+              core = v.strip('/')
+              if core in dirs or not core.endswith('-menu'):
+                  return v
+              n = norm(core)
+              if n in dirs:
+                  return ('/' if slash else '') + n
+              print('NO MATCH', v)
+              return v
+
+          changes = 0
+          for p, key in [('data/restaurants.json', 'url'), ('data/search-data.json', 'url'), ('data/faq.json', 'slug')]:
+              s = open(p, encoding='utf-8').read()
+              def rep(m):
+                  global changes
+                  new = fix_value(m.group(2))
+                  if new != m.group(2):
+                      changes += 1
+                      print(p, m.group(2), '->', new)
+                  return m.group(1) + new + m.group(3)
+              s2 = re.sub(r'("%s"\s*:\s*")([^"]*)(")' % key, rep, s)
+              json.loads(s2)  # must stay valid JSON
+              open(p, 'w', encoding='utf-8').write(s2)
+
+          p = 'llms.txt'
+          s = open(p, encoding='utf-8').read()
+          s = s.replace('teds-caf%C3%A9-escondido', 'teds-cafe-escondido').replace('teds-café-escondido', 'teds-cafe-escondido')
+          open(p, 'w', encoding='utf-8').write(s)
+          print('total changes', changes)
+          PY
+          python3 /tmp/fix.py
+
+      - name: Commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo "No changes" || git commit -m "Fix restaurant slugs (& -> and, accents) in data files"
+          git push
