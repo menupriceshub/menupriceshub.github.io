@@ -1,0 +1,64 @@
+name: Fix category OG image
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set og:image and alt from slide image
+        run: |
+          cat > /tmp/fix.py <<'PY'
+          import re, glob, html
+
+          files = sorted(glob.glob('categories/*/index.html')) + ['categories/index.html']
+          done, skipped = 0, []
+          for p in files:
+              try:
+                  s = open(p, encoding='utf-8').read()
+              except FileNotFoundError:
+                  continue
+              m = re.search(r'class="slide active"\s*style="background-image:url\(\'([^\']+)\'\)', s)
+              h = re.search(r'<h1[^>]*>(.*?)</h1>', s, re.S)
+              if not m or not h or 'property="og:image"' not in s:
+                  skipped.append(p); continue
+              img = m.group(1)
+              alt = html.escape(html.unescape(re.sub(r'<[^>]+>', '', h.group(1))).strip(), quote=True)
+              t = re.search(r'<meta property="og:title" content="([^"]*)"', s)
+              d = re.search(r'<meta property="og:description" content="([^"]*)"', s)
+
+              s = re.sub(r'(<meta property="og:image" content=")[^"]*(")', lambda x: x.group(1) + img + x.group(2), s, count=1)
+              if 'property="og:image:alt"' in s:
+                  s = re.sub(r'(<meta property="og:image:alt" content=")[^"]*(")', lambda x: x.group(1) + alt + x.group(2), s, count=1)
+              else:
+                  s = re.sub(r'(<meta property="og:image" content="[^"]*"\s*/?>)', lambda x: x.group(1) + '\n<meta property="og:image:alt" content="%s" />' % alt, s, count=1)
+
+              # twitter tags (add if missing, otherwise update image/alt)
+              if 'name="twitter:image"' in s:
+                  s = re.sub(r'(<meta name="twitter:image" content=")[^"]*(")', lambda x: x.group(1) + img + x.group(2), s, count=1)
+              elif t and d:
+                  tw = ('\n<meta name="twitter:card" content="summary_large_image" />'
+                        '\n<meta name="twitter:title" content="%s" />'
+                        '\n<meta name="twitter:description" content="%s" />'
+                        '\n<meta name="twitter:image" content="%s" />'
+                        '\n<meta name="twitter:image:alt" content="%s" />') % (t.group(1), d.group(1), img, alt)
+                  s = re.sub(r'(<meta property="og:image:alt" content="[^"]*"\s*/?>)', lambda x: x.group(1) + tw, s, count=1)
+              open(p, 'w', encoding='utf-8').write(s)
+              done += 1
+          print('updated', done, 'skipped', skipped)
+          PY
+          python3 /tmp/fix.py
+
+      - name: Commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo "No changes" || git commit -m "Category pages: og:image from slide image, add alt and twitter tags"
+          git push
