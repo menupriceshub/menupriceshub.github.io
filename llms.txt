@@ -29,7 +29,7 @@ Menu prices change often and may differ by location. Treat prices as a reference
 - [Chili](https://menupriceshub.github.io/categories/chili/)
 - [Creole](https://menupriceshub.github.io/categories/creole/)
 - [Deli](https://menupriceshub.github.io/categories/deli/)
-- [Dessert](https://menupriceshub.github.io/categories/dessert/)
+- [Dessert](https://menupriceshub.github.io/categories/desserts/)
 - [Fine Dining](https://menupriceshub.github.io/categories/fine-dining/)
 - [French](https://menupriceshub.github.io/categories/french/)
 - [Fried Chicken](https://menupriceshub.github.io/categories/fried-chicken/)

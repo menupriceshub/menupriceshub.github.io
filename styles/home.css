@@ -742,7 +742,7 @@ color:white;
     color:#fff;
 }
 
-.top-slider-content h1{
+.top-slider-content h1,.top-slider-content h2{
     font-size:52px;
     line-height:1.1;
     margin-bottom:15px;
@@ -828,7 +828,7 @@ color:white;
     max-width:90%;
 }
 
-.top-slider-content h1{
+.top-slider-content h1,.top-slider-content h2{
     font-size:30px;
 }
 
