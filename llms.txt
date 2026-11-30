@@ -178,7 +178,7 @@ Menu prices change often and may differ by location. Treat prices as a reference
 - [Superdawg Drive-In Menu](https://menupriceshub.github.io/restaurants/superdawg-drive-in-menu/)
 - [Swan Oyster Depot Menu](https://menupriceshub.github.io/restaurants/swan-oyster-depot-menu/)
 - [Ted Drewes Frozen Custard Menu](https://menupriceshub.github.io/restaurants/ted-drewes-frozen-custard-menu/)
-- [Ted's Café Escondido Menu](https://menupriceshub.github.io/restaurants/teds-caf%C3%A9-escondido-menu/)
+- [Ted's Café Escondido Menu](https://menupriceshub.github.io/restaurants/teds-cafe-escondido-menu/)
 - [Terry Black's Barbecue Menu](https://menupriceshub.github.io/restaurants/terry-blacks-barbecue-menu/)
 - [The Apple Pan Menu](https://menupriceshub.github.io/restaurants/the-apple-pan-menu/)
 - [The French Laundry Menu](https://menupriceshub.github.io/restaurants/the-french-laundry-menu/)
