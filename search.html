@@ -898,5 +898,20 @@ document.addEventListener("click",function(e){
 });
   </script>
 
+<script>
+(function () {
+  const params = new URLSearchParams(window.location.search);
+  const query = params.get('q');
+
+  if (query && query.trim()) {
+    const searchTerm = query.trim();
+    document.title = `Search ${searchTerm} | MenuPricesHub`;
+  } else {
+    document.title = 'Search Restaurant Menus & Prices | MenuPricesHub';
+  }
+})();
+</script>
+
+  
  </body>
 </html>
