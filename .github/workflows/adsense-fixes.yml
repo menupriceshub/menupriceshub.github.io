@@ -1,0 +1,166 @@
+name: AdSense fixes
+
+on:
+  workflow_dispatch:
+    inputs:
+      email:
+        description: "Asli contact email (e.g. hello@yourmail.com). Khali chhodo to contact page skip hoga"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Apply fixes
+        env:
+          CONTACT_EMAIL: ${{ github.event.inputs.email }}
+        run: |
+          cat > /tmp/fix.py <<'PY'
+          import os, re, json, glob
+
+          def rd(p): return open(p, encoding='utf-8', errors='ignore').read()
+          def wr(p, s): open(p, 'w', encoding='utf-8').write(s)
+          log = []
+
+          # 1. Contact email
+          email = os.environ.get('CONTACT_EMAIL', '').strip()
+          p = 'pages/contact.html'
+          if email and '@' in email and os.path.exists(p):
+              s = rd(p)
+              n = s.replace('your-email@example.com', email)
+              if n != s: wr(p, n); log.append('contact email set')
+
+          # 2. Delete empty/duplicate/test files
+          for f in ['categories/asian-food/index.html', 'categories/healthy-food/index.html',
+                    'categories/sandwiches/index.html', 'categories/steak-house/index.html',
+                    'Tyrythh.html', 'restaurant.json']:
+              if os.path.exists(f):
+                  os.remove(f); log.append('deleted ' + f)
+          for d in ['categories/asian-food', 'categories/healthy-food', 'categories/sandwiches', 'categories/steak-house']:
+              if os.path.isdir(d) and not os.listdir(d): os.rmdir(d)
+
+          # 3. Remove links to deleted categories
+          p = 'search.html'
+          if os.path.exists(p):
+              s = rd(p)
+              s = re.sub(r'\s*<a href="categories/(sandwiches|healthy-food|asian-food)/" class="category-item">.*?</a>', '', s, flags=re.S)
+              wr(p, s)
+          p = 'categories/italian/index.html'
+          if os.path.exists(p):
+              s = rd(p)
+              s = re.sub(r'\s*<a href="/(asian-food|healthy-food|sandwiches)"[^>]*>[^<]*</a>', '', s)
+              wr(p, s)
+
+          # 4. sitemap.xml and llms.txt
+          p = 'sitemap.xml'
+          s = rd(p)
+          for slug in ['asian-food', 'healthy-food', 'sandwiches', 'steak-house']:
+              s = re.sub(r'\s*<url>\s*<loc>https://menupriceshub\.github\.io/categories/%s/</loc>.*?</url>' % slug, '', s, flags=re.S)
+          s = s.replace('/categories/dessert/', '/categories/desserts/')
+          wr(p, s)
+          p = 'llms.txt'
+          s = rd(p).replace('/categories/dessert/', '/categories/desserts/')
+          wr(p, s)
+
+          # 5. Duplicate title/description tags (keep last title, first description)
+          for p in ['restaurants/house-of-prime-rib-menu/index.html', 'restaurants/gates-bar-b-q-menu/index.html']:
+              s = rd(p)
+              titles = list(re.finditer(r'<title>.*?</title>\s*', s, flags=re.S))
+              for m in reversed(titles[:-1]):
+                  s = s[:m.start()] + s[m.end():]
+              descs = list(re.finditer(r'<meta name="description"[^>]*>\s*', s))
+              for m in reversed(descs[1:]):
+                  s = s[:m.start()] + s[m.end():]
+              wr(p, s)
+
+          # 6. Arnold's Country Kitchen: head was copied from American Coney Island
+          p = 'restaurants/arnolds-country-kitchen-menu/index.html'
+          s = rd(p)
+          rest = [r for r in json.load(open('data/restaurants.json')) if r['id'] == '39arnoldscountrykitchen'][0]
+          name, city, img = rest['name'], rest['city'], rest['thumbnail']
+          url = 'https://menupriceshub.github.io/restaurants/arnolds-country-kitchen-menu/'
+          title = '%s Menu With Prices 2026 | Menupriceshub' % name
+          short = '%s Menu With Prices 2026' % name
+          desc = 'Explore %s menu with prices, photos, reviews, location and hours in %s. Only on MenuPricesHub.' % (name, city)
+          desc2 = '%s menu with prices, photos, reviews, location and hours.' % name
+          def sub(pattern, new, s):
+              return re.sub(pattern, lambda m: m.group(1) + new + m.group(2), s, count=1)
+          s = sub(r'(<title>).*?(</title>)', title, s)
+          s = sub(r'(<meta name="description" content=").*?(")', desc, s)
+          s = sub(r'(<meta property="og:title" content=").*?(")', short, s)
+          s = sub(r'(<meta property="og:description" content=").*?(")', desc, s)
+          s = sub(r'(<meta property="og:url" content=").*?(")', url, s)
+          s = sub(r'(<meta property="og:image" content=").*?(")', img, s)
+          s = sub(r'(<meta property="og:image:alt" content=").*?(")', '%s restaurant in %s' % (name, city), s)
+          s = sub(r'(<meta name="twitter:title" content=").*?(")', short, s)
+          s = sub(r'(<meta name="twitter:description" content=").*?(")', desc2, s)
+          s = sub(r'(<meta name="twitter:image" content=").*?(")', img, s)
+          s = re.sub(r'<!-- ===== 83\. American Coney Island[^>]*-->', '', s)
+          wr(p, s)
+
+          # 7. Unique titles / descriptions on static pages
+          meta = {
+            'calories-and-nutrition.html': ('Calories & Nutrition Guide | MenuPricesHub', 'Learn how to read restaurant calorie counts and nutrition info, and compare menu items before you order.'),
+            'faq/index.html': ('FAQ – Menu Prices, Updates & Accuracy | MenuPricesHub', 'Answers to common questions about MenuPricesHub: how menu prices are collected, how often they change and how to report a correction.'),
+            'notifications.html': ('Notifications | MenuPricesHub', 'Latest updates and new restaurant menus added to MenuPricesHub.'),
+            'pages/about.html': ('About MenuPricesHub', 'MenuPricesHub helps you compare restaurant menus, prices, photos, hours and locations across the USA in one place.'),
+            'pages/author.html': ('About the Author | MenuPricesHub', 'Meet the person behind MenuPricesHub and learn how menu and price information is researched and published.'),
+            'pages/contact.html': ('Contact Us | MenuPricesHub', 'Contact MenuPricesHub to report a price correction, suggest a restaurant or ask a question about the website.'),
+            'pages/disclaimer.html': ('Disclaimer | MenuPricesHub', 'MenuPricesHub disclaimer: menu prices are for reference only and may change. Always confirm with the restaurant.'),
+            'pages/dmca.html': ('DMCA Policy | MenuPricesHub', 'How to submit a DMCA copyright notice to MenuPricesHub and how we handle takedown requests.'),
+            'pages/privacy-policy.html': ('Privacy Policy | MenuPricesHub', 'Read how MenuPricesHub collects, uses and protects visitor information, including cookies and advertising.'),
+            'pages/terms-conditions.html': ('Terms & Conditions | MenuPricesHub', 'Terms and conditions for using MenuPricesHub, including content use, accuracy of prices and limits of liability.'),
+            'search.html': ('Search Restaurant Menus & Prices | MenuPricesHub', 'Search restaurant menus and prices by name, category or city on MenuPricesHub.'),
+            'sitemap.html': ('HTML Sitemap | MenuPricesHub', 'Browse all restaurant menus, categories, cities and pages on MenuPricesHub.'),
+            'blog/healthiest-fast-food-under-500-calories.html': ('Healthiest Fast Food Under 500 Calories | MenuPricesHub', 'Find lighter fast-food choices under 500 calories and learn how to order smarter at popular chains.'),
+            'blog/does-chipotle-have-a-kids-menu.html': ('Does Chipotle Have a Kids Menu? | MenuPricesHub', 'Does Chipotle have a kids menu? See what options are available for kids and how to order smaller portions.'),
+            'blog/index.html': ('MenuPricesHub Blog – Menu Guides & Money-Saving Tips', 'Restaurant menu guides, deal breakdowns and tips for saving money when you eat out.'),
+            'restaurants/arnolds-country-kitchen-menu/index.html': None,
+          }
+          for p, v in meta.items():
+              if not v or not os.path.exists(p): continue
+              t, d = v
+              s = rd(p)
+              s = re.sub(r'<title[^>]*>.*?</title>', '<title>%s</title>' % t.replace('&', '&amp;'), s, count=1, flags=re.S)
+              if re.search(r'<meta\s+name="description"', s):
+                  s = re.sub(r'(<meta\s+name="description"\s+content=")[^"]*(")', lambda m: m.group(1) + d + m.group(2), s, count=1)
+              else:
+                  s = s.replace('</title>', '</title>\n<meta name="description" content="%s">' % d, 1)
+              wr(p, s)
+
+          # 8. Multiple H1: index/search sliders keep first, others -> h2
+          for p in ['index.html', 'search.html']:
+              s = rd(p)
+              first = [True]
+              def rep(m):
+                  if first[0]: first[0] = False; return m.group(0)
+                  return '<h2' + m.group(1) + '>' + m.group(2) + '</h2>'
+              s = re.sub(r'<h1([^>]*)>(.*?)</h1>', rep, s, flags=re.S)
+              wr(p, s)
+          p = 'styles/home.css'
+          s = rd(p)
+          s = s.replace('.top-slider-content h1{', '.top-slider-content h1,.top-slider-content h2{')
+          wr(p, s)
+          # city pages: dynamic title h1 -> h2 (hero already has the H1)
+          for p in glob.glob('cities/*/index.html'):
+              s = rd(p)
+              n = s.replace('<h1 id="city-title"></h1>', '<h2 id="city-title"></h2>')
+              if n != s: wr(p, n)
+
+          print('\n'.join(log))
+          PY
+          python3 /tmp/fix.py
+
+      - name: Commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo "No changes" || git commit -m "AdSense fixes: remove empty/test pages, unique meta, H1, sitemap"
+          git push
