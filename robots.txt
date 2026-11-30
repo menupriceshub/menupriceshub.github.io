@@ -7,6 +7,3 @@ Disallow: /404.html
 
 # Sitemap
 Sitemap: https://menupriceshub.github.io/sitemap.xml
-
-# Host
-Host: https://menupriceshub.github.io
