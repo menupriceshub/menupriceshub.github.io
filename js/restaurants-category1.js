@@ -76,10 +76,18 @@
      3. ACTIVE TAB KO AUTO-CENTER SCROLL KARO
   ========================= */
   if (activeTab) {
-    activeTab.scrollIntoView({
-      behavior: "smooth",
-      inline: "center",
-      block: "nearest"
-    });
+    // Container ko hi scroll karo (page ko nahi) - instant, taki
+    // new tab / direct open me smooth-scroll cancel na ho.
+    const center = () => {
+      const box = navContainer.getBoundingClientRect();
+      const t = activeTab.getBoundingClientRect();
+      navContainer.scrollLeft += (t.left + t.width / 2) - (box.left + box.width / 2);
+    };
+    center();
+    requestAnimationFrame(center);
+    window.addEventListener("load", center);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(center);
+    setTimeout(center, 300);
+    setTimeout(center, 900);
   }
 })();
