@@ -2,241 +2,199 @@
   "title": "La Hacienda De Los Barrios Menu With Price List",
   "items": [
     {
-      "name": "Antojitos",
-      "category": "Antojitos",
+      "name": "Camarones Tropicales",
+      "category": "Continental",
       "calories": null,
-      "price": "$7.49 / $13.49"
+      "price": "$28.49"
     },
     {
-      "name": "Chile Con Queso",
-      "category": "Antojitos",
+      "name": "Pescado Al Mojo De Ajo",
+      "category": "Continental",
       "calories": null,
-      "price": "$8.99 / $14.99"
+      "price": "$26.49"
     },
     {
-      "name": "Mama's Queso",
-      "category": "Antojitos",
+      "name": "Camarones Ajillos",
+      "category": "Continental",
+      "calories": null,
+      "price": "$28.49"
+    },
+    {
+      "name": "Blackened Fish Tacos",
+      "category": "Continental",
+      "calories": null,
+      "price": "$21.49"
+    },
+    {
+      "name": "Pollo en Salsa",
+      "category": "Continental",
       "calories": null,
       "price": "$24.49"
     },
     {
-      "name": "Botanas “A La Mexicana”",
-      "category": "Antojitos",
+      "name": "Milanesa Con Papas",
+      "category": "Continental",
       "calories": null,
-      "price": "Market Price"
+      "price": "$24.49"
     },
     {
-      "name": "Fresh Guacamole Salad",
-      "category": "Antojitos",
+      "name": "Famous \"S.A.\" Puffy Tacos",
+      "category": "Clasicos",
+      "calories": null,
+      "price": "$15.49"
+    },
+    {
+      "name": "El Tradicional",
+      "category": "Clasicos",
+      "calories": null,
+      "price": "$16.99"
+    },
+    {
+      "name": "Carne Guisada",
+      "category": "Clasicos",
       "calories": null,
       "price": "$17.49"
     },
     {
-      "name": "Coctel De Camarón",
-      "category": "Antojitos",
+      "name": "Pollito En Mole",
+      "category": "Clasicos",
       "calories": null,
-      "price": "$14.49"
+      "price": "$17.49"
     },
     {
-      "name": "Queso Flameado",
-      "category": "Antojitos",
+      "name": "Hamburger",
+      "category": "Americano",
       "calories": null,
-      "price": null
+      "price": "$12.49"
     },
     {
-      "name": "Nachos",
-      "category": "Antojitos",
+      "name": "Chicken Poblano Burger",
+      "category": "Americano",
       "calories": null,
-      "price": "$9.49 / $15.99"
+      "price": "$13.49"
     },
     {
-      "name": "Special Nachos",
-      "category": "Antojitos",
+      "name": "Cheese",
+      "category": "Hamburger Add-Ons",
       "calories": null,
-      "price": "$10.49 / $16.99"
+      "price": "$2.00"
     },
     {
-      "name": "Nachos Bustamante",
-      "category": "Antojitos",
+      "name": "Jalapeño",
+      "category": "Hamburger Add-Ons",
       "calories": null,
-      "price": "$11.49 / $17.99"
+      "price": "$1.00"
     },
     {
-      "name": "Nachos “A La Butler”",
-      "category": "Antojitos",
+      "name": "Bacon",
+      "category": "Hamburger Add-Ons",
       "calories": null,
-      "price": "$13.49 / $19.99"
+      "price": "$2.00"
     },
     {
-      "name": "Nachos de Camarón",
-      "category": "Antojitos",
+      "name": "Avocado",
+      "category": "Hamburger Add-Ons",
       "calories": null,
-      "price": null
+      "price": "$2.00"
     },
     {
-      "name": "Tortilla Soup",
-      "category": "Sopas",
+      "name": "El Mofofo Grill #21 (for Two or more)",
+      "category": "Specialty Platters",
       "calories": null,
-      "price": "$8.49 / $12.99"
+      "price": "$54.99"
     },
     {
-      "name": "Beef Fajitas for 1",
-      "category": "Fajitas",
-      "calories": null,
-      "price": "$30.99"
-    },
-    {
-      "name": "Beef Fajitas for 2",
-      "category": "Fajitas",
-      "calories": null,
-      "price": "$49.99"
-    },
-    {
-      "name": "Chicken Fajitas for 1",
-      "category": "Fajitas",
+      "name": "El Mofofo Grill - Add 1/2 lb Grilled Shrimp",
+      "category": "Specialty Platters",
       "calories": null,
       "price": "$22.99"
     },
     {
-      "name": "Chicken Fajitas for 2",
-      "category": "Fajitas",
+      "name": "Parillada Platter (for Six or more)",
+      "category": "Specialty Platters",
       "calories": null,
-      "price": "$36.99"
+      "price": "$119.99"
     },
     {
-      "name": "Mixed Fajitas for 1",
-      "category": "Fajitas",
+      "name": "Parillada Platter - Add 1/2 lb Grilled Shrimp",
+      "category": "Specialty Platters",
+      "calories": null,
+      "price": "$22.99"
+    },
+    {
+      "name": "Carne Asada Dinner",
+      "category": "Carnes Y Mas",
+      "calories": null,
+      "price": "$30.99"
+    },
+    {
+      "name": "Pork Chops \"Mexican Style\"",
+      "category": "Carnes Y Mas",
+      "calories": null,
+      "price": "$26.99"
+    },
+    {
+      "name": "Churrasco Steak",
+      "category": "Carnes Y Mas",
+      "calories": null,
+      "price": "$30.99"
+    },
+    {
+      "name": "Beef Steak Ranchero",
+      "category": "Carnes Y Mas",
       "calories": null,
       "price": "$28.99"
     },
     {
-      "name": "Mixed Fajitas for 2",
-      "category": "Fajitas",
+      "name": "Filete A La Tampiqueña",
+      "category": "Carnes Y Mas",
       "calories": null,
-      "price": "$46.99"
+      "price": "$30.99"
     },
     {
-      "name": "Shrimp Fajitas for 1",
-      "category": "Fajitas",
+      "name": "Cabrito",
+      "category": "Carnes Y Mas",
       "calories": null,
-      "price": "$29.99"
+      "price": "Market Price"
     },
     {
-      "name": "Shrimp Fajitas for 2",
-      "category": "Fajitas",
+      "name": "Empanada de Carne",
+      "category": "Ala Carte",
       "calories": null,
-      "price": "$46.99"
+      "price": "$5.99"
     },
     {
-      "name": "Enchiladas Verdes",
-      "category": "Enchiladas",
+      "name": "Quesataco",
+      "category": "Ala Carte",
       "calories": null,
-      "price": "$17.49"
+      "price": "$10.99"
     },
     {
-      "name": "Enchiladas En Mole",
-      "category": "Enchiladas",
+      "name": "Puffy Taco",
+      "category": "Ala Carte",
       "calories": null,
-      "price": "$17.49"
+      "price": "$5.49"
     },
     {
-      "name": "Enchiladas De Camaron",
-      "category": "Enchiladas",
+      "name": "Carne Asada Taco",
+      "category": "Ala Carte",
       "calories": null,
-      "price": "$22.49"
+      "price": "$8.49"
     },
     {
-      "name": "Enchiladas Tex-Mex",
-      "category": "Enchiladas",
-      "calories": null,
-      "price": "$17.49"
-    },
-    {
-      "name": "Enchiladas Rancheras",
-      "category": "Enchiladas",
-      "calories": null,
-      "price": "$17.49"
-    },
-    {
-      "name": "Enchiladas Mexicanas",
-      "category": "Enchiladas",
-      "calories": null,
-      "price": "$16.49"
-    },
-    {
-      "name": "Enchiladas Assortment",
-      "category": "Enchiladas",
-      "calories": null,
-      "price": "$20.49"
-    },
-    {
-      "name": "Creamy Poblano Enchiladas",
-      "category": "Enchiladas",
-      "calories": null,
-      "price": "$17.49"
-    },
-    {
-      "name": "Rancho Grande",
-      "category": "Platos",
-      "calories": null,
-      "price": "$17.49"
-    },
-    {
-      "name": "Taquitos De Pueblo",
-      "category": "Platos",
-      "calories": null,
-      "price": "$17.49"
-    },
-    {
-      "name": "Plato De Los Barrios",
-      "category": "Platos",
-      "calories": null,
-      "price": "$20.49"
-    },
-    {
-      "name": "Tacos “A La Diana”",
-      "category": "Platos",
-      "calories": null,
-      "price": "$17.49"
-    },
-    {
-      "name": "Crispy Flautas",
-      "category": "Platos",
-      "calories": null,
-      "price": "$16.49"
-    },
-    {
-      "name": "Chile Relleno",
-      "category": "Platos",
-      "calories": null,
-      "price": "$19.49"
-    },
-    {
-      "name": "Quesadillas En Maiz",
-      "category": "Platos",
-      "calories": null,
-      "price": "$16.49"
-    },
-    {
-      "name": "Quesadillas En Harina",
-      "category": "Platos",
-      "calories": null,
-      "price": "$16.49"
-    },
-    {
-      "name": "Enchiladas De La Huerta",
+      "name": "Enchiladas de la Huerta",
       "category": "Platos Vegetarianos",
       "calories": null,
       "price": "$17.49"
     },
     {
-      "name": "Quesadillas De Verduras Frescas",
+      "name": "Quesadillas de Verduras Frescas",
       "category": "Platos Vegetarianos",
       "calories": null,
       "price": "$17.49"
     },
     {
-      "name": "Fajitas Vegetarian",
+      "name": "Fajitas Vegetarianas",
       "category": "Platos Vegetarianos",
       "calories": null,
       "price": "$21.99 for 1 / $34.99 for 2"
@@ -254,46 +212,322 @@
       "price": "$15.49"
     },
     {
-      "name": "Hamburger",
-      "category": "Americano",
+      "name": "Grilled Chicken Breast",
+      "category": "Ensaladas Add-Ons",
       "calories": null,
-      "price": "$12.49"
+      "price": "$4.00"
     },
     {
-      "name": "Chicken Poblano Burger",
-      "category": "Americano",
+      "name": "Chicken Fajita",
+      "category": "Ensaladas Add-Ons",
       "calories": null,
-      "price": "$13.49"
+      "price": "$3.00"
     },
     {
-      "name": "Famous \"S.A\" Puffy Tacos",
-      "category": "Classicos",
+      "name": "Grilled Shrimp",
+      "category": "Ensaladas Add-Ons",
       "calories": null,
-      "price": "$15.49"
+      "price": "$6.00"
     },
     {
-      "name": "El Tradicional",
-      "category": "Classicos",
+      "name": "Filet of White Fish",
+      "category": "Ensaladas Add-Ons",
       "calories": null,
-      "price": "$16.99"
+      "price": "$6.00"
     },
     {
-      "name": "Carne Guisada",
-      "category": "Classicos",
+      "name": "Beef Fajita",
+      "category": "Ensaladas Add-Ons",
       "calories": null,
-      "price": "$17.49"
+      "price": "$5.00"
     },
     {
-      "name": "Pollito En Mole",
-      "category": "Classicos",
+      "name": "Little Vaquerito (Cheese Enchilada / Cheese Quesadilla / Bean & Cheese Taco / Chicken Nuggets / Grilled Cheese)",
+      "category": "Cha-Cha's Corner (Children 12 and Under)",
       "calories": null,
-      "price": "$17.49"
+      "price": "$9.99"
     },
     {
-      "name": "Carne Asada Dinner",
-      "category": "Carnes Y Mas",
+      "name": "Dos XX",
+      "category": "Cervezas - Mexicanas",
       "calories": null,
-      "price": "$30.49"
+      "price": null
     },
     {
-      "name":
+      "name": "Dos XX Amber",
+      "category": "Cervezas - Mexicanas",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Negra Modelo",
+      "category": "Cervezas - Mexicanas",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Modelo Especial",
+      "category": "Cervezas - Mexicanas",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Corona Extra",
+      "category": "Cervezas - Mexicanas",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Corona Light",
+      "category": "Cervezas - Mexicanas",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Pacifico",
+      "category": "Cervezas - Mexicanas",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Tecate",
+      "category": "Cervezas - Mexicanas",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Carta Blanca",
+      "category": "Cervezas - Mexicanas",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Bohemia",
+      "category": "Cervezas - Mexicanas",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Sol",
+      "category": "Cervezas - Mexicanas",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Corona Premier",
+      "category": "Cervezas - Mexicanas",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Heineken",
+      "category": "Cervezas - Imports / Craft",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Shiner Bock",
+      "category": "Cervezas - Imports / Craft",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Love Street",
+      "category": "Cervezas - Imports / Craft",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Crawford Bock",
+      "category": "Cervezas - Imports / Craft",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Hopadillo IPA",
+      "category": "Cervezas - Imports / Craft",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Lone Star",
+      "category": "Cervezas - Domestic",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Lone Star Light",
+      "category": "Cervezas - Domestic",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Miller Lite",
+      "category": "Cervezas - Domestic",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Coors Light",
+      "category": "Cervezas - Domestic",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Budweiser",
+      "category": "Cervezas - Domestic",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Bud Light",
+      "category": "Cervezas - Domestic",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Michelob Ultra",
+      "category": "Cervezas - Domestic",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Michelada",
+      "category": "Micheladas",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Chardonnay",
+      "category": "Vinos De La Casa",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Cabernet Sauvignon",
+      "category": "Vinos De La Casa",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Merlot",
+      "category": "Vinos De La Casa",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Champagne",
+      "category": "Vinos De La Casa",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Moscato",
+      "category": "Vinos De La Casa",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Pinot Grigio",
+      "category": "Vinos De La Casa",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "El Pepino",
+      "category": "Specialty Drinks",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Paloma",
+      "category": "Specialty Drinks",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Mojito",
+      "category": "Specialty Drinks",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Ranch Water",
+      "category": "Specialty Drinks",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Coca-Cola",
+      "category": "Bebidas",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Diet Coke",
+      "category": "Bebidas",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Coke Zero",
+      "category": "Bebidas",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Lemonade",
+      "category": "Bebidas",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Dr. Pepper",
+      "category": "Bebidas",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Diet Dr. Pepper",
+      "category": "Bebidas",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Root Beer",
+      "category": "Bebidas",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Coffee",
+      "category": "Bebidas",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Sprite",
+      "category": "Bebidas",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Red Flash",
+      "category": "Bebidas",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Orange Fanta",
+      "category": "Bebidas",
+      "calories": null,
+      "price": null
+    },
+    {
+      "name": "Iced Tea",
+      "category": "Bebidas",
+      "calories": null,
+      "price": null
+    }
+  ]
+}
