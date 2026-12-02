@@ -22,14 +22,6 @@ gaInlineScript.textContent = `
 `;
 document.head.appendChild(gaInlineScript);
 
-// 3. <meta> - SEO tags
-const meta = document.createElement('meta');
-meta.name = 'description';
-meta.content = 'My website description';
-document.head.appendChild(meta);
-
-
-
 
 /* Microsoft Clarity Analytics */
 (function (c, l, a, r, i, t, y) {
