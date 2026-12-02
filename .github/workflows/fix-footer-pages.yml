@@ -1,0 +1,84 @@
+name: Fix footer pages (OG, canonical, email)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fix pages
+        run: |
+          cat > /tmp/fix.py <<'PY'
+          import re
+
+          BASE = 'https://menupriceshub.github.io/'
+          EMAIL = 'menupriceshub.info@gmail.com'
+          pages = ['pages/about.html', 'pages/contact.html', 'pages/disclaimer.html', 'pages/privacy-policy.html',
+                   'pages/terms-conditions.html', 'pages/dmca.html', 'pages/author.html', 'sitemap.html',
+                   'list-your-business.html', 'notifications.html']
+
+          def rd(p): return open(p, encoding='utf-8').read()
+
+          # Share image: same as the homepage og:image
+          IMG = re.search(r'<meta property="og:image" content="([^"]+)"', rd('index.html')).group(1)
+          ALT = 'MenuPricesHub - Restaurant Menus, Prices &amp; Calories'
+
+          for p in pages:
+              s = rd(p)
+              url = BASE + p
+              title = re.search(r'<title[^>]*>(.*?)</title>', s, re.S).group(1).strip()
+              desc = re.search(r'<meta\s+name="description"\s+content="([^"]*)"', s)
+              desc = desc.group(1) if desc else title
+              title_attr = title.replace('"', '&quot;')
+
+              # canonical
+              if re.search(r'<link\s+rel="canonical"', s):
+                  s = re.sub(r'(<link\s+rel="canonical"\s+href=")[^"]*(")', lambda m: m.group(1) + url + m.group(2), s, count=1)
+              else:
+                  s = s.replace('</title>', '</title>\n<link rel="canonical" href="%s" />' % url, 1)
+
+              # remove old og:* / twitter:* tags (one per line)
+              s = re.sub(r'^[ \t]*<meta\s+(?:property="og:|name="twitter:)[^>]*>[ \t]*\n', '', s, flags=re.M)
+
+              block = ('<!-- Open Graph -->\n'
+                       '<meta property="og:site_name" content="MenuPricesHub" />\n'
+                       '<meta property="og:title" content="%s" />\n'
+                       '<meta property="og:description" content="%s" />\n'
+                       '<meta property="og:url" content="%s" />\n'
+                       '<meta property="og:type" content="website" />\n'
+                       '<meta property="og:image" content="%s" />\n'
+                       '<meta property="og:image:alt" content="%s" />\n'
+                       '<meta name="twitter:card" content="summary_large_image" />\n'
+                       '<meta name="twitter:title" content="%s" />\n'
+                       '<meta name="twitter:description" content="%s" />\n'
+                       '<meta name="twitter:image" content="%s" />\n'
+                       '<meta name="twitter:image:alt" content="%s" />\n') % (
+                           title_attr, desc, url, IMG, ALT, title_attr, desc, IMG, ALT)
+
+              m = re.search(r'<meta\s+name="description"[^>]*>[ \t]*\n?', s)
+              if m:
+                  s = s[:m.end()] + ('' if m.group(0).endswith('\n') else '\n') + block + s[m.end():]
+              else:
+                  s = s.replace('</title>', '</title>\n' + block, 1)
+
+              # contact email
+              if p == 'pages/contact.html':
+                  s = s.replace('your-email@example.com', '<a href="mailto:%s">%s</a>' % (EMAIL, EMAIL))
+              open(p, 'w', encoding='utf-8').write(s)
+              print('fixed', p)
+          PY
+          python3 /tmp/fix.py
+
+      - name: Commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo "No changes" || git commit -m "Footer pages: correct OG/Twitter tags and canonical, set contact email"
+          git push
