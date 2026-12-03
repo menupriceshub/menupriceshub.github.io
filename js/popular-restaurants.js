@@ -58,12 +58,6 @@ renderPopular(
 
 renderPopular(
   restaurants,
-  "popular-steak-house-section1",
-  "Steak house"
-);
-
-renderPopular(
-  restaurants,
   "popular-ukrainian-section1",
   "Ukrainian"
 );
@@ -161,7 +155,7 @@ renderPopular(
 renderPopular(
   restaurants,
   "popular-dessert-section1",
-  "Dessert"
+  "Desserts"
 );
 
 renderPopular(
@@ -206,7 +200,7 @@ if(!section) return;
 
 // filter category
 const items = data
-.filter(r => r.category === category)
+.filter(r => [].concat(r.category).includes(category))
 .map(r => ({
  ...r,
  score: (Number(r.rating)*20) + (Number(r.totalrating)/100)
@@ -216,14 +210,19 @@ const items = data
 
 
 
+if (!items.length) return;
+
+const slug = category.toLowerCase().replace(/\s+/g, "-");
+const heading = category.endsWith("s") ? category : category + "s";
+
 section.innerHTML = `
 
 <div class="section-header">
-<h2 class="section-left">Popular ${category}s</h2>
+<h2 class="section-left">Popular ${heading}</h2>
 
 
 
-<a href="/categories/${category.toLowerCase()}/" class="section-right">
+<a href="/categories/${slug}/" class="section-right">
   View All
   <i class="fa-solid fa-chevron-right icon"></i>
 </a>
@@ -261,7 +260,7 @@ ${generateStars(r.rating)}
 
 
 
-<a href="/restaurants/${r.url}" class="restaurant-btn">
+<a href="/restaurants/${r.url}/" class="restaurant-btn">
   View
 </a>
 
