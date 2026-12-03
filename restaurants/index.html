@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>All Restaurant Menus &amp; Prices (2026) | MenuPricesHub</title>
-<meta name="description" content="Browse menus, prices, photos and locations for 100+ popular restaurants across the USA. Find your favorite restaurant and see its latest menu on MenuPricesHub.">
+<meta name="description" content="Browse menus, prices, photos and locations for 100 popular restaurants across the USA. Find your favorite restaurant and see its latest menu on MenuPricesHub.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://menupriceshub.github.io/restaurants/" />
 
@@ -17,7 +17,7 @@
 <!-- Open Graph -->
 <meta property="og:site_name" content="MenuPricesHub" />
 <meta property="og:title" content="All Restaurant Menus &amp; Prices (2026) | MenuPricesHub" />
-<meta property="og:description" content="Browse menus, prices, photos and locations for 100+ popular restaurants across the USA. Find your favorite restaurant and see its latest menu on MenuPricesHub." />
+<meta property="og:description" content="Browse menus, prices, photos and locations for 100 popular restaurants across the USA. Find your favorite restaurant and see its latest menu on MenuPricesHub." />
 <meta property="og:url" content="https://menupriceshub.github.io/restaurants/" />
 <meta property="og:type" content="website" />
 <meta property="og:image" content="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjab7qrT2I-pVKegA-ydLBoDND3UUKhwXxSCVgl-9Mmglt3O7kB3nPgyt1gk2MOyMXPyamzn_EMYktSiCYsyZquDZC-IAvlUNerknIdcjRrR10M5EJBj25fZ5mprenZ9iRAYLMOTjlXDZq6dFl4m7Q3VIhXEJNq8hwqPR_AyCt0-vluQKfZGDxiknPjr_c/s1600/mph-city-cover-home.webp" />
@@ -26,7 +26,7 @@
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="All Restaurant Menus &amp; Prices (2026) | MenuPricesHub" />
-<meta name="twitter:description" content="Browse menus, prices, photos and locations for 100+ popular restaurants across the USA. Find your favorite restaurant and see its latest menu on MenuPricesHub." />
+<meta name="twitter:description" content="Browse menus, prices, photos and locations for 100 popular restaurants across the USA. Find your favorite restaurant and see its latest menu on MenuPricesHub." />
 <meta name="twitter:image" content="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjab7qrT2I-pVKegA-ydLBoDND3UUKhwXxSCVgl-9Mmglt3O7kB3nPgyt1gk2MOyMXPyamzn_EMYktSiCYsyZquDZC-IAvlUNerknIdcjRrR10M5EJBj25fZ5mprenZ9iRAYLMOTjlXDZq6dFl4m7Q3VIhXEJNq8hwqPR_AyCt0-vluQKfZGDxiknPjr_c/s1600/mph-city-cover-home.webp" />
 
 <!-- PWA -->
@@ -49,7 +49,7 @@
 
 <!-- Structured data -->
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"CollectionPage","name":"All Restaurant Menus & Prices","url":"https://menupriceshub.github.io/restaurants/","description":"Browse menus, prices, photos and locations for 100+ popular restaurants across the USA. Find your favorite restaurant and see its latest menu on MenuPricesHub.","isPartOf":{"@type":"WebSite","name":"MenuPricesHub","url":"https://menupriceshub.github.io/"}}
+{"@context":"https://schema.org","@type":"CollectionPage","name":"All Restaurant Menus & Prices","url":"https://menupriceshub.github.io/restaurants/","description":"Browse menus, prices, photos and locations for 100 popular restaurants across the USA. Find your favorite restaurant and see its latest menu on MenuPricesHub.","isPartOf":{"@type":"WebSite","name":"MenuPricesHub","url":"https://menupriceshub.github.io/"}}
 </script>
 
 <!-- Scripts -->
@@ -99,80 +99,6 @@
 
   
 
-<script>
-const slides=document.querySelectorAll(".slide");
-const dotsContainer=document.querySelector(".dots");
-let current=0;
-
-slides.forEach((_,i)=>{
- const dot=document.createElement("div");
- dot.classList.add("dot");
- if(i===0) dot.classList.add("active");
-
- dot.addEventListener("click",()=>{
-   current=i;
-   showSlide();
- });
-
- dotsContainer.appendChild(dot);
-});
-
-const dots=document.querySelectorAll(".dot");
-
-function showSlide(){
- slides.forEach(s=>s.classList.remove("active"));
- dots.forEach(d=>d.classList.remove("active"));
-
- slides[current].classList.add("active");
- dots[current].classList.add("active");
-}
-
-function nextSlide(){
- current=(current+1)%slides.length;
- showSlide();
-}
-
-function prevSlide(){
- current=(current-1+slides.length)%slides.length;
- showSlide();
-}
-
-document.querySelector(".next").onclick=nextSlide;
-document.querySelector(".prev").onclick=prevSlide;
-
-let auto=setInterval(nextSlide,5000);
-
-/* Touch Swipe */
-let startX=0;
-
-document.querySelector(".hero-slider")
-.addEventListener("touchstart",(e)=>{
- startX=e.touches[0].clientX;
-});
-
-document.querySelector(".hero-slider")
-.addEventListener("touchend",(e)=>{
- let endX=e.changedTouches[0].clientX;
-
- if(startX-endX>50){
-   nextSlide();
- }
-
- if(endX-startX>50){
-   prevSlide();
- }
-});
-</script>
-
-
-
-
-
-
-
-
-
-  
 <!-- hero slide banner -->
 <section class="hero-slider">
 
@@ -185,8 +111,8 @@ document.querySelector(".hero-slider")
 
       <div class="top-slider-content">
         <h1>All Restaurant Menus &amp; Prices</h1>
-        <p>Browse menus, prices, photos and locations for 100+ popular restaurants across the USA.</p>
-        <a href="#" class="slide-action-btn">Explore Now</a>
+        <p>Browse menus, prices, photos and locations for 100 popular restaurants across the USA.</p>
+        <a href="#sfw-widget" class="slide-action-btn">Explore Now</a>
       </div>
     </div>
 
@@ -239,14 +165,6 @@ document.querySelector(".hero-slider")
 
 <!-- Popular Hot Chicken -->
 <section class="popular-restaurants" id="popular-hot-chicken-section1">
-</section>
-
-<!-- Popular Pizza -->
-<section class="popular-restaurants" id="popular-pizza-section1">
-</section>
-
-<!-- Popular Steak House -->
-<section class="popular-restaurants" id="popular-steak-house-section1">
 </section>
 
 <!-- Popular Ukrainian -->
@@ -521,13 +439,13 @@ document.querySelector(".hero-slider")
     if(!url) return '#';
     url = String(url).replace(/^\/+/, '');
     if(/^https?:\/\//i.test(url)) return url;
-    return '/restaurants/' + url;
+    return '/restaurants/' + url.replace(/\/?$/, '/');
   }
 
   function cardHTML(item){
     const rating = Number(item.rating) || 0;
     const total = Number(item.totalrating) || 0;
-    const info = [item.location, item.category].filter(Boolean).join(' • ');
+    const info = [item.location, [].concat(item.category || []).join(', ')].filter(Boolean).join(' • ');
 
     return `
       <article class="catrest-card">
@@ -557,7 +475,7 @@ document.querySelector(".hero-slider")
   function getFiltered(){
     if(activeFilter === 'All') return shuffled;
     return shuffled.filter(function(d){
-      return String(d.category || '').toLowerCase() === String(activeFilter).toLowerCase();
+      return [].concat(d.category || []).indexOf(activeFilter) !== -1;
     });
   }
 
@@ -602,12 +520,12 @@ document.querySelector(".hero-slider")
   });
 
   function categoryUrl(cat){
-    return '/categories/' + String(cat).toLowerCase();
+    return '/categories/' + String(cat).toLowerCase().trim().replace(/\s+/g, '-') + '/';
   }
 
   function setupFilters(){
     const cats = ['All'].concat(
-      Array.from(new Set(SFW_DATA.map(function(d){ return d.category; }).filter(Boolean)))
+      Array.from(new Set([].concat.apply([], SFW_DATA.map(function(d){ return d.category; })).filter(Boolean)))
     );
 
     filtersEl.innerHTML = cats.map(function(c){
@@ -659,6 +577,118 @@ document.querySelector(".hero-slider")
 <!-- END: sfw-widget -->
 
 
+
+<!-- All restaurants A-Z (static links) -->
+<section class="az-list">
+  <h2>All Restaurants A–Z</h2>
+  <ul>
+    <li><a href="/restaurants/als-breakfast-menu/">Al&#x27;s Breakfast Menu Prices</a> – Minneapolis</li>
+    <li><a href="/restaurants/alsbeef-menu/">Al&#x27;sBeef Menu Prices</a> – Chicago</li>
+    <li><a href="/restaurants/american-coney-island-menu/">American Coney Island Menu Prices</a> – Detroit</li>
+    <li><a href="/restaurants/arnolds-country-kitchen-menu/">Arnold&#x27;s Country Kitchen Menu Prices</a> – Nashville</li>
+    <li><a href="/restaurants/arthur-bryants-barbeque-menu/">Arthur Bryant&#x27;s Barbeque Menu Prices</a> – Kansas City</li>
+    <li><a href="/restaurants/balthazar-menu/">Balthazar Menu Prices</a> – New York</li>
+    <li><a href="/restaurants/barney-greengrass-menu/">Barney Greengrass Menu Prices</a> – New York</li>
+    <li><a href="/restaurants/big-juds-menu/">Big Jud&#x27;s Menu Prices</a> – Boise</li>
+    <li><a href="/restaurants/bomb-bomb-bar-menu/">Bomb Bomb Bar Menu Prices</a> – Portland</li>
+    <li><a href="/restaurants/canters-deli-menu/">Canter&#x27;s Deli Menu Prices</a> – Los Angeles</li>
+    <li><a href="/restaurants/casa-bonita-menu/">Casa Bonita Menu Prices</a> – Denver</li>
+    <li><a href="/restaurants/cattlemens-steakhouse-menu/">Cattlemen&#x27;s Steakhouse Menu Prices</a> – Oklahoma City</li>
+    <li><a href="/restaurants/central-bbq-downtown-menu/">Central BBQ Downtown Menu Prices</a> – Memphis</li>
+    <li><a href="/restaurants/charlie-vergos-rendezvous-menu/">Charlie Vergos&#x27; Rendezvous Menu Prices</a> – Memphis</li>
+    <li><a href="/restaurants/chez-panisse-menu/">Chez Panisse Menu Prices</a> – Berkeley</li>
+    <li><a href="/restaurants/commanders-palace-menu/">Commander&#x27;s Palace Menu Prices</a> – New Orleans</li>
+    <li><a href="/restaurants/dicks-drive-in-menu/">Dick&#x27;s Drive-In Menu Prices</a> – Seattle</li>
+    <li><a href="/restaurants/duartes-tavern-menu/">Duarte&#x27;s Tavern Menu Prices</a> – Pescadero</li>
+    <li><a href="/restaurants/fainting-goat-cafe-menu/">Fainting Goat Cafe Menu Prices</a> – Nashville</li>
+    <li><a href="/restaurants/fig-menu/">FIG Menu Prices</a> – Charleston</li>
+    <li><a href="/restaurants/franklin-barbecue-menu/">Franklin Barbecue Menu Prices</a> – Austin</li>
+    <li><a href="/restaurants/galatoires-menu/">Galatoire&#x27;s Menu Prices</a> – New Orleans</li>
+    <li><a href="/restaurants/gates-bar-b-q-menu/">Gates Bar-B-Q Menu Prices</a> – Kansas City</li>
+    <li><a href="/restaurants/gene-and-georgetti-menu/">Gene &amp; Georgetti Menu Prices</a> – Chicago</li>
+    <li><a href="/restaurants/genos-steaks-menu/">Geno&#x27;s Steaks Menu Prices</a> – Philadelphia</li>
+    <li><a href="/restaurants/gonzalez-restaurant-menu/">Gonzalez Restaurant Menu Prices</a> – Dallas</li>
+    <li><a href="/restaurants/great-lakes-brewing-company-menu/">Great Lakes Brewing Company Menu Prices</a> – Cleveland</li>
+    <li><a href="/restaurants/grimaldis-pizzeria-menu/">Grimaldi&#x27;s Pizzeria Menu Prices</a> – Brooklyn</li>
+    <li><a href="/restaurants/guss-world-famous-fried-chicken-menu/">Gus&#x27;s World Famous Fried Chicken Menu Prices</a> – Memphis</li>
+    <li><a href="/restaurants/hitching-post-2-menu/">Hitching Post 2 Menu Prices</a> – Buellton</li>
+    <li><a href="/restaurants/homeroom-menu/">Homeroom Menu Prices</a> – Oakland</li>
+    <li><a href="/restaurants/house-of-prime-rib-menu/">House of Prime Rib Menu Prices</a> – San Francisco</li>
+    <li><a href="/restaurants/husk-nashville-menu/">Husk Nashville Menu Prices</a> – Nashville</li>
+    <li><a href="/restaurants/imos-pizza-menu/">Imo&#x27;s Pizza Menu Prices</a> – St. Louis</li>
+    <li><a href="/restaurants/joes-kc-bbq-menu/">Joe&#x27;s KC BBQ Menu Prices</a> – Kansas City</li>
+    <li><a href="/restaurants/joes-pizza-broadway-menu/">Joe&#x27;s Pizza Broadway Menu Prices</a> – New York</li>
+    <li><a href="/restaurants/katzs-delicatessen-menu/">Katz&#x27;s Delicatessen Menu Prices</a> – New York</li>
+    <li><a href="/restaurants/kens-artisan-pizza-menu/">Ken&#x27;s Artisan Pizza Menu Prices</a> – Portland</li>
+    <li><a href="/restaurants/lb-spumoni-gardens-menu/">L&amp;B Spumoni Gardens Menu Prices</a> – Brooklyn</li>
+    <li><a href="/restaurants/la-hacienda-de-los-barrios-menu/">La Hacienda de Los Barrios Menu Prices</a> – San Antonio</li>
+    <li><a href="/restaurants/la-taqueria-menu/">La Taqueria Menu Prices</a> – San Francisco</li>
+    <li><a href="/restaurants/langers-delicatessen-restaurant-menu/">Langer&#x27;s Delicatessen-Restaurant Menu Prices</a> – Los Angeles</li>
+    <li><a href="/restaurants/lcs-bar-b-q-menu/">LC&#x27;s Bar-B-Q Menu Prices</a> – Kansas City</li>
+    <li><a href="/restaurants/le-bernardin-menu/">Le Bernardin Menu Prices</a> – New York</li>
+    <li><a href="/restaurants/mannys-cafeteria-and-delicatessen-menu/">Manny&#x27;s Cafeteria &amp; Delicatessen Menu Prices</a> – Chicago</li>
+    <li><a href="/restaurants/marufuku-ramen-menu/">Marufuku Ramen Menu Prices</a> – San Francisco</li>
+    <li><a href="/restaurants/mary-macs-tea-room-menu/">Mary Mac&#x27;s Tea Room Menu Prices</a> – Atlanta</li>
+    <li><a href="/restaurants/matts-bar-and-grill-menu/">Matt&#x27;s Bar and Grill Menu Prices</a> – Minneapolis</li>
+    <li><a href="/restaurants/mickeys-diner-menu/">Mickey&#x27;s Diner Menu Prices</a> – St. Paul</li>
+    <li><a href="/restaurants/milwaukee-burger-company-franklin-menu/">Milwaukee Burger Company - Franklin Menu Prices</a> – Waukesha</li>
+    <li><a href="/restaurants/minetta-tavern-menu/">Minetta Tavern Menu Prices</a> – New York</li>
+    <li><a href="/restaurants/musso-and-frank-grill-menu/">Musso &amp; Frank Grill Menu Prices</a> – Hollywood</li>
+    <li><a href="/restaurants/original-tommys-menu/">Original Tommy&#x27;s Menu Prices</a> – Los Angeles</li>
+    <li><a href="/restaurants/pappas-bros-steakhouse-menu/">Pappas Bros. Steakhouse Menu Prices</a> – Houston</li>
+    <li><a href="/restaurants/pappys-smokehouse-menu/">Pappy&#x27;s Smokehouse Menu Prices</a> – St. Louis</li>
+    <li><a href="/restaurants/paseo-menu/">Paseo Menu Prices</a> – Seattle</li>
+    <li><a href="/restaurants/pats-king-of-steaks-menu/">Pat&#x27;s King of Steaks Menu Prices</a> – Philadelphia</li>
+    <li><a href="/restaurants/pecan-lodge-menu/">Pecan Lodge Menu Prices</a> – Dallas</li>
+    <li><a href="/restaurants/pequods-pizza-menu/">Pequod&#x27;s Pizza Menu Prices</a> – Chicago</li>
+    <li><a href="/restaurants/peter-luger-steak-house-menu/">Peter Luger Steak House Menu Prices</a> – Brooklyn</li>
+    <li><a href="/restaurants/peter-pan-donut-and-pastry-shop-menu/">Peter Pan Donut &amp; Pastry Shop Menu Prices</a> – Brooklyn</li>
+    <li><a href="/restaurants/philippe-the-original-menu/">Philippe The Original Menu Prices</a> – Los Angeles</li>
+    <li><a href="/restaurants/pike-place-chowder-menu/">Pike Place Chowder Menu Prices</a> – Seattle</li>
+    <li><a href="/restaurants/pinks-hot-dogs-menu/">Pink&#x27;s Hot Dogs Menu Prices</a> – Los Angeles</li>
+    <li><a href="/restaurants/pizzeria-bianco-menu/">Pizzeria Bianco Menu Prices</a> – Phoenix</li>
+    <li><a href="/restaurants/portillos-and-barnellis-chicago-menu/">Portillo&#x27;s &amp; Barnelli&#x27;s Chicago Menu Prices</a> – Chicago</li>
+    <li><a href="/restaurants/princes-hot-chicken-shack-south-menu/">Prince&#x27;s Hot Chicken Shack South Menu Prices</a> – Nashville</li>
+    <li><a href="/restaurants/rocky-mountain-chocolate-factory-of-durango-menu/">Rocky Mountain Chocolate Factory of Durango Menu Prices</a> – Durango</li>
+    <li><a href="/restaurants/roscoes-house-of-chicken-and-waffles-menu/">Roscoe&#x27;s House of Chicken and Waffles Menu Prices</a> – Los Angeles</li>
+    <li><a href="/restaurants/rubys-diner-menu/">Ruby&#x27;s Diner Menu Prices</a> – Balboa</li>
+    <li><a href="/restaurants/rudys-jazz-room-menu/">Rudy&#x27;s Jazz Room Menu Prices</a> – Nashville</li>
+    <li><a href="/restaurants/russ-and-daughters-menu/">Russ &amp; Daughters Menu Prices</a> – New York</li>
+    <li><a href="/restaurants/rusty-taco-menu/">Rusty Taco Menu Prices</a> – Dallas</li>
+    <li><a href="/restaurants/sallys-apizza-menu/">Sally&#x27;s Apizza Menu Prices</a> – New Haven</li>
+    <li><a href="/restaurants/screen-door-eastside-menu/">Screen Door Eastside Menu Prices</a> – Portland</li>
+    <li><a href="/restaurants/skyline-chili-menu/">Skyline Chili Menu Prices</a> – Cincinnati</li>
+    <li><a href="/restaurants/slymans-restaurant-and-deli-menu/">Slyman&#x27;s Restaurant and Deli Menu Prices</a> – Cleveland</li>
+    <li><a href="/restaurants/snake-river-grill-menu/">Snake River Grill Menu Prices</a> – Jackson</li>
+    <li><a href="/restaurants/snoozeeatery-menu/">SnoozeEatery Menu Prices</a> – Denver</li>
+    <li><a href="/restaurants/sollys-grille-menu/">Solly&#x27;s Grille Menu Prices</a> – Glendale</li>
+    <li><a href="/restaurants/superdawg-drive-in-menu/">Superdawg Drive-In Menu Prices</a> – Chicago</li>
+    <li><a href="/restaurants/swan-oyster-depot-menu/">Swan Oyster Depot Menu Prices</a> – San Francisco</li>
+    <li><a href="/restaurants/ted-drewes-frozen-custard-menu/">Ted Drewes Frozen Custard Menu Prices</a> – St. Louis</li>
+    <li><a href="/restaurants/teds-cafe-escondido-menu/">Ted&#x27;s Café Escondido Menu Prices</a> – Oklahoma City</li>
+    <li><a href="/restaurants/terry-blacks-barbecue-menu/">Terry Black&#x27;s Barbecue Menu Prices</a> – Austin</li>
+    <li><a href="/restaurants/the-apple-pan-menu/">The Apple Pan Menu Prices</a> – Los Angeles</li>
+    <li><a href="/restaurants/the-french-laundry-menu/">The French Laundry Menu Prices</a> – Yountville</li>
+    <li><a href="/restaurants/the-grey-menu/">The Grey Menu Prices</a> – Savannah</li>
+    <li><a href="/restaurants/the-loveless-cafe-menu/">The Loveless Cafe Menu Prices</a> – Nashville</li>
+    <li><a href="/restaurants/the-original-ninfas-on-navigation-menu/">The Original Ninfa&#x27;s on Navigation Menu Prices</a> – Houston</li>
+    <li><a href="/restaurants/the-original-rainbow-cone-menu/">The Original Rainbow Cone Menu Prices</a> – Chicago</li>
+    <li><a href="/restaurants/the-original-soup-kitchen-menu/">The Original Soup Kitchen Menu Prices</a> – New York</li>
+    <li><a href="/restaurants/the-salt-lick-bbq-menu/">The Salt Lick BBQ Menu Prices</a> – Driftwood</li>
+    <li><a href="/restaurants/torchys-tacos-menu/">Torchy&#x27;s Tacos Menu Prices</a> – Austin</li>
+    <li><a href="/restaurants/veselka-menu/">Veselka Menu Prices</a> – New York</li>
+    <li><a href="/restaurants/zacharys-chicago-pizza-menu/">Zachary&#x27;s Chicago Pizza Menu Prices</a> – Oakland</li>
+    <li><a href="/restaurants/zingermans-delicatessen-menu/">Zingerman&#x27;s Delicatessen Menu Prices</a> – Ann Arbor</li>
+    <li><a href="/restaurants/zingermans-roadhouse-menu/">Zingerman&#x27;s Roadhouse Menu Prices</a> – Ann Arbor</li>
+    <li><a href="/restaurants/zips-cafe-menu/">Zip&#x27;s Cafe Menu Prices</a> – Cincinnati</li>
+    <li><a href="/restaurants/zuni-cafe-menu/">Zuni Café Menu Prices</a> – San Francisco</li>
+  </ul>
+</section>
+<style>
+  .az-list{margin:24px 0;}
+  .az-list ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px 16px;}
+  .az-list a{color:#111;font-weight:600;}
+</style>
 
 <!-- Latest Blog Post -->
 <section class="mph-latest-wrap" id="mph-latest-blog">
@@ -778,7 +808,7 @@ document.querySelector(".hero-slider")
 <div class="section-header">
   <h2 class="section-left">FAQ
   </h2>
-  <a href="#" class="section-right">
+  <a href="/faq/" class="section-right">
     View All
     <i class="fa-solid fa-chevron-right icon"></i>
   </a>
@@ -827,17 +857,6 @@ Why use MenuPricesHub to compare restaurant menus?
 </div>
 <div class="faq-answer">
 MenuPricesHub makes it easy to compare restaurant menu prices, discover new restaurants, check food categories, and stay updated with the latest menu changes in one place.
-</div>
-</div>
-
-
-<div class="faq-item">
-<div class="faq-question">
-Why should I use MenuPricesHub?
-<span class="faq-icon">+</span>
-</div>
-<div class="faq-answer">
-MenuPricesHub helps you compare restaurant menu prices, discover new restaurants, explore food categories, and stay updated with the latest menu information in one place.
 </div>
 </div>
 
