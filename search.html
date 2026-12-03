@@ -83,7 +83,7 @@
  
 
 <!-- MAIN -->
-<main class="container" id="results5">
+<main class="container">
 
 <!-- search box -->
 <div class="search-box">
@@ -639,9 +639,6 @@ question.parentElement.classList.toggle('active');
     font-size:14px;
 }
 
-  #results5{
-    scroll-margin-top:100px;
-}
 
 .view-btn{
     display:inline-block;
@@ -716,10 +713,6 @@ const searchSuggestions = document.getElementById("searchSuggestions");
     if(q){
         searchBox.value = q;
         renderResults(q);
-
-        setTimeout(()=>{
-            results.scrollIntoView({behavior:"smooth",block:"start"});
-        },200);
     }
 })
 .catch(()=>{
