@@ -263,7 +263,7 @@
 </div>
   <div class="sfw-filters" id="sfw-filters"></div>
 
-  <div class="catrest-grid" id="sfw-grid"></div>
+  <div class="restaurant-grid" id="sfw-grid"></div>
 
   <div class="sfw-loadmore-wrap" id="sfw-loadmore-wrap">
     <div class="sfw-progress-track">
@@ -313,28 +313,6 @@
   }
 
   /* card ke andar chhoti cheezein jo category css mein nahi hain */
-  #sfw-widget .catrest-card{
-    animation:sfw-rise .5s ease both;
-  }
-  #sfw-widget .catrest-img{
-    display:block;
-    border-radius:0;           /* card overflow:hidden se corners already round hain */
-  }
-  #sfw-widget .catrest-name{
-    margin:0 0 6px;
-    color:#111;
-  }
-  #sfw-widget .catrest-rating{
-    display:flex;
-    align-items:center;
-    gap:6px;
-    font-size:14px;
-  }
-  #sfw-widget .catrest-count{
-    color:#777;
-    font-weight:400;
-    font-size:12px;
-  }
 
 
 
@@ -342,26 +320,6 @@
 
 
 
-#sfw-widget .catrest-bottom{
-  display:flex;
-  flex-wrap:wrap;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
-}
-#sfw-widget .catrest-rating{
-  flex-wrap:nowrap;
-  white-space:nowrap;
-  gap:4px;
-  font-size:13px;
-}
-#sfw-widget .catrest-stars{
-  display:inline-flex;
-  flex-shrink:0;
-}
-#sfw-widget .catrest-btn{
-  margin-left:auto;
-}
 
   
 
@@ -425,7 +383,6 @@
   }
 
   @media (prefers-reduced-motion:reduce){
-    #sfw-widget .catrest-card{animation:none;}
   }
 </style>
 
@@ -480,32 +437,23 @@
   }
 
   function cardHTML(item){
-    const rating = Number(item.rating) || 0;
-    const total = Number(item.totalrating) || 0;
-    const info = [item.location, [].concat(item.category || []).join(', ')].filter(Boolean).join(' • ');
+    const info = [item.city, [].concat(item.category || []).join(', ')].filter(Boolean).join(' • ');
 
     return `
-      <article class="catrest-card">
-        <img class="catrest-img"
-             src="${esc(item.thumbnail)}"
-             alt="${esc(item.name || 'Restaurant')}"
-             loading="lazy">
-
-        <div class="catrest-content">
-          <h3 class="catrest-name">${esc(item.name || 'Restaurant')}</h3>
-          <div class="catrest-info">${esc(info)}</div>
-
-          <div class="catrest-bottom">
-            <div class="catrest-rating">
-              ${rating.toFixed(1)}
-              <span class="catrest-stars">${generateStars(rating)}</span>
-              <span class="catrest-count">(${total})</span>
+      <div class="restaurant-card">
+        <img class="restaurant-img" src="${esc(item.thumbnail)}" alt="${esc(item.name)}" loading="lazy">
+        <div class="restaurant-content">
+          <h3 class="restaurant-name">${esc(item.name)}</h3>
+          <div class="restaurant-info">${esc(info)}</div>
+          <div class="restaurant-bottom">
+            <div class="restaurant-rating">
+              <span>${esc(item.rating)}</span>
+              <span class="restaurant-stars">${generateStars(item.rating)}</span>
             </div>
-
-            <a class="catrest-btn" href="${esc(restaurantPageUrl(item.url))}">View</a>
+            <a href="${esc(restaurantPageUrl(item.url))}" class="restaurant-btn">View</a>
           </div>
         </div>
-      </article>
+      </div>
     `;
   }
 
@@ -532,8 +480,7 @@
       const tmp = document.createElement('div');
       tmp.innerHTML = cardHTML(item);
       const el = tmp.firstElementChild;
-      el.style.animationDelay = (i % PAGE_SIZE) * 0.06 + 's';
-      grid.appendChild(el);
+            grid.appendChild(el);
     });
 
     const remaining = filtered.length - shown.length;
