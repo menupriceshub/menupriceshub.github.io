@@ -563,7 +563,6 @@
     .then(function(data){
       SFW_DATA = Array.isArray(data) ? data : [];
       shuffled = SFW_DATA.slice().sort(function(){ return Math.random() - 0.5; });
-      setupFilters();
       render();
     })
     .catch(function(err){
