@@ -115,36 +115,44 @@
     "slug": "katzs-delicatessen-menu",
     "faq": [
       {
-        "question": "What is Katz's Delicatessen famous for?",
-        "answer": "Katz's Delicatessen in New York City is best known for its hand-carved pastrami on rye sandwich."
-      },
-      {
-        "question": "Where is Katz's Delicatessen located?",
-        "answer": "Katz's Delicatessen is located in New York City. Check the official website or Google Maps for the exact address."
+        "question": "What is the price of a pastrami sandwich at Katz's Delicatessen?",
+        "answer": "Katz's pastrami sandwich is listed at $30.95 on MenuPricesHub. The corned beef is $29.95, the brisket is $27.95 and the Reuben is $28.95. Prices can change, so confirm with the restaurant."
       },
       {
         "question": "How much does a meal at Katz's Delicatessen cost?",
-        "answer": "Costs depend on what you order. You can view current menu prices for Katz's Delicatessen on MenuPricesHub, but prices may change over time."
+        "answer": "A sandwich is usually $28 to $31. A bowl of matzo ball soup is $10.95, a knish starts at $7.95 and an egg cream is $6.95. The 3 Meat Platter that feeds three is $51.95."
       },
       {
-        "question": "Are Katz's Delicatessen menu prices the same at every location?",
-        "answer": "Not necessarily. Prices can vary by location, promotions, and local taxes, so confirm with the restaurant before visiting."
-      },
-      {
-        "question": "Does Katz's Delicatessen offer online ordering or delivery?",
-        "answer": "Availability depends on the location. Check the official website or popular delivery apps to see if pickup or delivery is offered."
-      },
-      {
-        "question": "Do I need a reservation at Katz's Delicatessen?",
-        "answer": "Policies differ by restaurant and time of day. It is best to contact Katz's Delicatessen directly or check its website, especially for busy hours or large groups."
-      },
-      {
-        "question": "Does Katz's Delicatessen provide nutrition or allergen information?",
-        "answer": "Not every restaurant publishes full nutrition details. Where available, calorie and nutrition information appears on the MenuPricesHub page; for allergies, ask the restaurant directly."
+        "question": "Where is Katz's Delicatessen located?",
+        "answer": "Katz's Delicatessen is at 205 E Houston St, New York, NY 10002, in the Lower East Side of New York City. Phone: 212-254-2246."
       },
       {
         "question": "What are the opening hours of Katz's Delicatessen?",
-        "answer": "Hours can vary by day and season. Please check the official website or call Katz's Delicatessen to confirm current hours."
+        "answer": "Monday to Thursday 8:00 am to 11:00 pm, Friday 8:00 am to 11:30 pm, Saturday open 24 hours, and Sunday 12:00 am to 11:00 pm. Hours can change on holidays, so check before you go."
+      },
+      {
+        "question": "Does Katz's Delicatessen serve breakfast?",
+        "answer": "Yes. The menu has an All Day Breakfast section, for example a Bagel, Lox and Cream Cheese Platter at $22.95, and Oversized Omelets such as the Pastrami or Corned Beef Omelet at $22.95."
+      },
+      {
+        "question": "Does Katz's Delicatessen have a kids menu?",
+        "answer": "The menu includes a Grill Favorites / Good for Kids section. See the full price list on this page for the items and prices."
+      },
+      {
+        "question": "Is there a Katz's Delicatessen menu PDF?",
+        "answer": "MenuPricesHub shows the full menu as a searchable price table on this page. For the official menu, visit katzsdelicatessen.com."
+      },
+      {
+        "question": "What is Katz's Delicatessen famous for?",
+        "answer": "It is best known for hand-carved pastrami on rye. The deli says its pastrami and corned beef are cured slowly, for up to 30 days."
+      },
+      {
+        "question": "Do I need a reservation at Katz's Delicatessen?",
+        "answer": "Katz's is mainly a walk-in deli. You get a paper ticket at the door, order at the counter and pay on the way out, so keep the ticket safe. It is busiest at lunchtime and on weekends."
+      },
+      {
+        "question": "Does Katz's Delicatessen offer delivery or shipping?",
+        "answer": "Options can change. Check katzsdelicatessen.com or popular delivery apps for current pickup, delivery or shipping availability."
       }
     ]
   },

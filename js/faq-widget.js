@@ -1,10 +1,11 @@
 document.addEventListener("DOMContentLoaded", () => {
 
-  const slug = location.pathname
+  const slug = (location.pathname
     .split("/")
-    .pop()
+    .filter(Boolean)
+    .pop() || "home")
     .replace(".html", "")
-    .toLowerCase() || "home";
+    .toLowerCase();
 
   const currentTitle = document.title.toLowerCase();
 
