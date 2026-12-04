@@ -1,0 +1,134 @@
+name: Improve Katz page (title, description, prices box, FAQ + FAQ widget fix)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Apply changes
+        run: |
+          cat > /tmp/fix_katz.py <<'PYEOF'
+          import re, json
+
+          PAGE = 'restaurants/katzs-delicatessen-menu/index.html'
+          TITLE = "Katz's Delicatessen Menu & Prices 2026 (NYC) – Pastrami $30.95"
+          DESC = ("Katz's Deli NYC menu prices 2026: pastrami sandwich $30.95, corned beef $29.95, "
+                  "Reuben $28.95. Hours, address (205 E Houston St), photos & reviews.")
+          OG_TITLE = "Katz's Delicatessen Menu & Prices 2026 (NYC)"
+
+          s = open(PAGE, encoding='utf-8').read()
+
+          # 1) title + descriptions
+          s = re.sub(r'<title>.*?</title>', '<title>%s</title>' % TITLE, s, count=1, flags=re.S)
+          s = re.sub(r'(<meta name="description" content=")[^"]*(")', lambda m: m.group(1) + DESC + m.group(2), s, count=1)
+          s = re.sub(r'(<meta property="og:title" content=")[^"]*(")', lambda m: m.group(1) + OG_TITLE + m.group(2), s, count=1)
+          s = re.sub(r'(<meta property="og:description" content=")[^"]*(")', lambda m: m.group(1) + DESC + m.group(2), s, count=1)
+          s = re.sub(r'(<meta name="twitter:title" content=")[^"]*(")', lambda m: m.group(1) + OG_TITLE + m.group(2), s, count=1)
+          s = re.sub(r'(<meta name="twitter:description" content=")[^"]*(")', lambda m: m.group(1) + DESC + m.group(2), s, count=1)
+
+          # 2) quick prices box (static HTML) before the restaurant-id block
+          BOX = '''<!-- QUICK PRICES (static) -->
+          <section id="quick-prices">
+          <h2 class="section-title">Katz's Delicatessen Prices at a Glance (NYC)</h2>
+          <div class="card-text-box">
+          <p>How much is a pastrami sandwich at Katz's? Here are the most searched Katz's Delicatessen menu prices in New York City. See the full <a href="#menu-price-table-section1">price list</a> below for every item.</p>
+          <table style="width:100%;border-collapse:collapse">
+          <thead><tr><th style="text-align:left;padding:6px">Item</th><th style="text-align:right;padding:6px">Price</th></tr></thead>
+          <tbody>
+          <tr><td style="padding:6px">Katz's Pastrami sandwich</td><td style="text-align:right;padding:6px">$30.95</td></tr>
+          <tr><td style="padding:6px">Katz's Corned Beef sandwich</td><td style="text-align:right;padding:6px">$29.95</td></tr>
+          <tr><td style="padding:6px">Katz's Brisket sandwich</td><td style="text-align:right;padding:6px">$27.95</td></tr>
+          <tr><td style="padding:6px">Reuben</td><td style="text-align:right;padding:6px">$28.95</td></tr>
+          <tr><td style="padding:6px">3 Meat Platter (feeds 3)</td><td style="text-align:right;padding:6px">$51.95</td></tr>
+          <tr><td style="padding:6px">Matzo Ball Soup</td><td style="text-align:right;padding:6px">$10.95</td></tr>
+          <tr><td style="padding:6px">Knish (square potato)</td><td style="text-align:right;padding:6px">$7.95</td></tr>
+          <tr><td style="padding:6px">New York Egg Cream</td><td style="text-align:right;padding:6px">$6.95</td></tr>
+          </tbody>
+          </table>
+          <p><strong>Location:</strong> 205 E Houston St, Lower East Side, New York, NY 10002 &middot; <strong>Phone:</strong> 212-254-2246 &middot; <strong>Official website:</strong> katzsdelicatessen.com</p>
+          <p><small>Prices can change. Please confirm with the restaurant before visiting.</small></p>
+          </div>
+          </section>
+
+          '''
+          BOX = re.sub(r'(?m)^          ', '', BOX)
+          if 'id="quick-prices"' not in s:
+              marker = '<!-- Restaurant id -->'
+              assert marker in s, 'marker not found'
+              s = s.replace(marker, BOX + marker, 1)
+          open(PAGE, 'w', encoding='utf-8').write(s)
+
+          # 3) FAQ with real answers
+          FAQ = [
+            ("What is the price of a pastrami sandwich at Katz's Delicatessen?",
+             "Katz's pastrami sandwich is listed at $30.95 on MenuPricesHub. The corned beef is $29.95, the brisket is $27.95 and the Reuben is $28.95. Prices can change, so confirm with the restaurant."),
+            ("How much does a meal at Katz's Delicatessen cost?",
+             "A sandwich is usually $28 to $31. A bowl of matzo ball soup is $10.95, a knish starts at $7.95 and an egg cream is $6.95. The 3 Meat Platter that feeds three is $51.95."),
+            ("Where is Katz's Delicatessen located?",
+             "Katz's Delicatessen is at 205 E Houston St, New York, NY 10002, in the Lower East Side of New York City. Phone: 212-254-2246."),
+            ("What are the opening hours of Katz's Delicatessen?",
+             "Monday to Thursday 8:00 am to 11:00 pm, Friday 8:00 am to 11:30 pm, Saturday open 24 hours, and Sunday 12:00 am to 11:00 pm. Hours can change on holidays, so check before you go."),
+            ("Does Katz's Delicatessen serve breakfast?",
+             "Yes. The menu has an All Day Breakfast section, for example a Bagel, Lox and Cream Cheese Platter at $22.95, and Oversized Omelets such as the Pastrami or Corned Beef Omelet at $22.95."),
+            ("Does Katz's Delicatessen have a kids menu?",
+             "The menu includes a Grill Favorites / Good for Kids section. See the full price list on this page for the items and prices."),
+            ("Is there a Katz's Delicatessen menu PDF?",
+             "MenuPricesHub shows the full menu as a searchable price table on this page. For the official menu, visit katzsdelicatessen.com."),
+            ("What is Katz's Delicatessen famous for?",
+             "It is best known for hand-carved pastrami on rye. The deli says its pastrami and corned beef are cured slowly, for up to 30 days."),
+            ("Do I need a reservation at Katz's Delicatessen?",
+             "Katz's is mainly a walk-in deli. You get a paper ticket at the door, order at the counter and pay on the way out, so keep the ticket safe. It is busiest at lunchtime and on weekends."),
+            ("Does Katz's Delicatessen offer delivery or shipping?",
+             "Options can change. Check katzsdelicatessen.com or popular delivery apps for current pickup, delivery or shipping availability."),
+          ]
+          faqs = json.load(open('data/faq.json', encoding='utf-8'))
+          found = False
+          for e in faqs:
+              if e.get('slug') == 'katzs-delicatessen-menu':
+                  e['faq'] = [{"question": q, "answer": a} for q, a in FAQ]
+                  found = True
+          assert found, 'faq slug not found'
+          json.dump(faqs, open('data/faq.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
+
+          # 4) restaurants.json description
+          rs = json.load(open('data/restaurants.json', encoding='utf-8'))
+          ok = False
+          for r in rs:
+              if r.get('id') == '01katzsdelicatessen':
+                  r['description'] = ("Katz's Delicatessen is a famous Jewish deli at 205 E Houston St in the Lower East Side of New York City, "
+                                      "known for hand-carved pastrami on rye, corned beef, brisket, Reuben sandwiches, matzo ball soup and knishes.")
+                  ok = True
+          assert ok, 'restaurant not found'
+          json.dump(rs, open('data/restaurants.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
+          # 5) fix FAQ widget slug for folder URLs (ending with /)
+          W = 'js/faq-widget.js'
+          w = open(W, encoding='utf-8').read()
+          old = ('  const slug = location.pathname\n    .split("/")\n    .pop()\n'
+                 '    .replace(".html", "")\n    .toLowerCase() || "home";')
+          new = ('  const slug = (location.pathname\n    .split("/")\n    .filter(Boolean)\n'
+                 '    .pop() || "home")\n    .replace(".html", "")\n    .toLowerCase();')
+          if old in w:
+              w = w.replace(old, new, 1)
+              open(W, 'w', encoding='utf-8').write(w)
+              print('faq-widget fixed')
+          else:
+              print('faq-widget: already fixed or pattern not found')
+          print('done')
+          PYEOF
+          python3 /tmp/fix_katz.py
+
+      - name: Commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A
+          git diff --cached --quiet && echo "No changes" || (git commit -m "Improve Katz page + fix FAQ widget slug" && git push)
