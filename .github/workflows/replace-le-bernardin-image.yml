@@ -1,0 +1,41 @@
+name: Replace Le Bernardin menu image
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Replace image URL in data/restaurants.json
+        run: |
+          cat > /tmp/rep.py <<'PYEOF'
+          import json
+          P = 'data/restaurants.json'
+          OLD = 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhlPyICY_5jGbExhPapyowJSCvyTiJS7XAEoQrV0Syp6LAGjVlwFqVvz_e3kqHfwX5OAaca2K_qoPeR7idELTSoMJIalcwGKPGOSDzJyQlo3NfXweIqOJwkZ1Pm6hNBMWqlzDTfh31wie-1K_ukoqo9wA8NSBI9ahLVYWUpligld074wLWGZiKjhSmqaFk/s1600/le-bernardin-menu.webp'
+          NEW = 'https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiV6thlAGF4myxlqbvA9O7VMxuEprAYDKRFvVAgEq77ZSpr78WjNkxPutsusHo1Zq6PodzJzJFAL9-sRzgsGIp83noUK6Yig_nEfnXTcYj1dWRDE3m3x9vT3jNfRdmtVz2O_vNWQBBsW8AhxFq2YqYPPPyHC0MibCRAPWxWhAPK-uSLbt6wUEvMc3I0MVA/s1600/le-bernardin-menu.webp'
+          s = open(P, encoding='utf-8').read()
+          n = s.count(OLD)
+          if n == 0:
+              print('Old URL not found (already replaced?)')
+          else:
+              s = s.replace(OLD, NEW)
+              open(P, 'w', encoding='utf-8').write(s)
+              json.loads(s)
+              print('Replaced', n, 'place(s)')
+          PYEOF
+          python3 /tmp/rep.py
+
+      - name: Commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add data/restaurants.json
+          git diff --cached --quiet && echo "No changes" || (git commit -m "Replace Le Bernardin menu image" && git push)
