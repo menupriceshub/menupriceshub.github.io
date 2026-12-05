@@ -62,8 +62,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (allPrices.length) {
 
-          const minPrice = Math.round(Math.min(...allPrices));
-          const maxPrice = Math.round(Math.max(...allPrices));
+          // ignore cheapest 10% and dearest 10% (extras, big platters)
+          const sortedPrices = allPrices.slice().sort((a, b) => a - b);
+          const minPrice = Math.round(sortedPrices[Math.floor((sortedPrices.length - 1) * 0.1)]);
+          const maxPrice = Math.round(sortedPrices[Math.floor((sortedPrices.length - 1) * 0.9)]);
 
           avgInfoEl.parentElement.innerHTML = `
             <i
@@ -76,8 +78,7 @@ document.addEventListener("DOMContentLoaded", () => {
               $${minPrice} – $${maxPrice}
 
               <span class="ptg-tooltip-text">
-                Menu prices range from &#36;${minPrice} (starting)
-                to &#36;${maxPrice} (highest).
+                Most menu items cost between &#36;${minPrice} and &#36;${maxPrice}.
               </span>
 
             </span>
