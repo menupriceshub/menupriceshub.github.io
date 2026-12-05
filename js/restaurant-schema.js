@@ -42,7 +42,7 @@ const schema = {
 "@type": "PostalAddress",
 "addressLocality": restaurant.city,
 "streetAddress": restaurant.location,
-"addressCountry": "IN"
+"addressCountry": "US"
 },
 
 
@@ -82,8 +82,8 @@ restaurant.website
 
 "offers":{
 "@type":"Offer",
-"price": item.price.replace("₹",""),
-"priceCurrency":"INR"
+"price": item.price.replace("$",""),
+"priceCurrency":"USD"
 }
 
 }))
