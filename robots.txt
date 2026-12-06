@@ -1,9 +1,31 @@
 # robots.txt for MenuPricesHub
-User-agent: *
-Allow: /
 
-# Block unnecessary files (optional)
+User-agent: Googlebot
+User-agent: Googlebot-Image
+User-agent: Googlebot-News
+User-agent: Mediapartners-Google
+User-agent: AdsBot-Google
+User-agent: AdsBot-Google-Mobile
+User-agent: Google-InspectionTool
+User-agent: GoogleOther
+Allow: /
+Disallow: /admin.html
 Disallow: /404.html
 
-# Sitemap
+
+User-agent: Bingbot
+Allow: /
+Disallow: /admin.html
+Disallow: /404.html
+
+
+User-agent: facebookexternalhit
+User-agent: WhatsApp
+User-agent: Twitterbot
+User-agent: TelegramBot
+Allow: /
+
+User-agent: *
+Disallow: /
+
 Sitemap: https://menupriceshub.github.io/sitemap.xml
