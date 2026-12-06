@@ -168,6 +168,12 @@ document.addEventListener("click", async (e) => {
 
   const permission = await Notification.requestPermission();
 
+  if (permission === "denied") {
+    window.gtag && gtag('event', 'push_blocked', { page_path: location.pathname });
+  } else if (permission === "default") {
+    window.gtag && gtag('event', 'push_dismissed', { page_path: location.pathname });
+  }
+
   if (permission !== "granted") {
     showTooltip("Permission Denied ❌");
     return;
@@ -187,6 +193,8 @@ document.addEventListener("click", async (e) => {
     }
 
     await saveSubscriber(token);
+
+    window.gtag && gtag('event', 'push_allowed', { page_path: location.pathname });
 
     showTooltip("Notifications Enabled ✅");
     updateCount();
