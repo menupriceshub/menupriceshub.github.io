@@ -195,12 +195,6 @@ document.addEventListener("click", async (e) => {
     await saveSubscriber(token);
 
     window.gtag && gtag('event', 'push_allowed', { page_path: location.pathname });
-    try {
-      navigator.sendBeacon(
-        'https://ntfy.sh/menuhub-alert-x7k29qpz',
-        'New subscriber! Page: ' + location.pathname
-      );
-    } catch (e) {}
 
     showTooltip("Notifications Enabled ✅");
     updateCount();
