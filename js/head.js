@@ -1,19 +1,20 @@
 
-// Favicon
+/* ===== Favicon ===== */
 const favicon = document.createElement('link');
 favicon.rel = 'icon';
 favicon.href = 'https://menupriceshub.github.io/menupriceshub-512x512.png';
 document.head.appendChild(favicon);
 
 
-
-// ===== 2. Google Analytics (gtag.js) - loads only for real visitors =====
+/* ===== Google Analytics - Delayed Loading ===== */
 (function () {
   if (location.hostname !== 'menupriceshub.github.io') return;
-  if (navigator.webdriver) return;                             
+  if (navigator.webdriver) return;
 
   window.dataLayer = window.dataLayer || [];
-  window.gtag = function () { dataLayer.push(arguments); };
+  window.gtag = function () {
+    window.dataLayer.push(arguments);
+  };
 
   var start = Date.now();
   var loaded = false;
@@ -27,8 +28,8 @@ document.head.appendChild(favicon);
     s.src = 'https://www.googletagmanager.com/gtag/js?id=G-120B2PKSDH';
     document.head.appendChild(s);
 
-    gtag('js', new Date());
-    gtag('config', 'G-120B2PKSDH');
+    window.gtag('js', new Date());
+    window.gtag('config', 'G-120B2PKSDH');
   }
 
   function onAction() {
@@ -36,58 +37,40 @@ document.head.appendChild(favicon);
     setTimeout(loadGA, wait);
   }
 
-  ['scroll', 'click', 'touchstart', 'keydown', 'mousemove'].forEach(function (ev) {
-    window.addEventListener(ev, onAction, { once: true, passive: true });
-  });
+  ['scroll', 'click', 'touchstart', 'keydown', 'mousemove']
+    .forEach(function (ev) {
+      window.addEventListener(ev, onAction, {
+        once: true,
+        passive: true
+      });
+    });
 })();
 
 
-
-
-
-
-// ===== Google Analytics (gtag.js) =====
-const gaScript = document.createElement('script');
-gaScript.async = true;
-gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-120B2PKSDH';
-document.head.appendChild(gaScript);
-
-const gaInlineScript = document.createElement('script');
-gaInlineScript.textContent = `
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-120B2PKSDH');
-`;
-document.head.appendChild(gaInlineScript);
-
-
-/* Microsoft Clarity Analytics */
+/* ===== Microsoft Clarity ===== */
 (function (c, l, a, r, i, t, y) {
-    c[a] = c[a] || function () {
-        (c[a].q = c[a].q || []).push(arguments);
-    };
+  c[a] = c[a] || function () {
+    (c[a].q = c[a].q || []).push(arguments);
+  };
 
-    t = l.createElement(r);
-    t.async = true;
-    t.src = "https://www.clarity.ms/tag/" + i;
+  t = l.createElement(r);
+  t.async = true;
+  t.src = "https://www.clarity.ms/tag/" + i;
 
-    y = l.getElementsByTagName(r)[0];
-    y.parentNode.insertBefore(t, y);
+  y = l.getElementsByTagName(r)[0];
+  y.parentNode.insertBefore(t, y);
 
 })(window, document, "clarity", "script", "zlo6o8fm8j");
 
 
-
-
-
-/* MenuPricesHub Monitor */
+/* ===== MenuPricesHub Monitor ===== */
 (function () {
-  const API =
-    "https://menuhub-monitor.cricrock24.workers.dev";
+  if (location.hostname !== 'menupriceshub.github.io') return;
+
+  const API = 'https://menuhub-monitor.cricrock24.workers.dev';
 
   let activeSeconds = 0;
-  let lastActive = document.visibilityState === "visible"
+  let lastActive = document.visibilityState === 'visible'
     ? Date.now() : null;
 
   let copied = false;
@@ -98,40 +81,32 @@ document.head.appendChild(gaInlineScript);
     sent = true;
 
     if (lastActive !== null) {
-      activeSeconds += Math.round(
-        (Date.now() - lastActive) / 1000
-      );
+      activeSeconds += Math.round((Date.now() - lastActive) / 1000);
       lastActive = null;
     }
 
     const report = {
-      event: "Page visit/exit" +
-        (copied ? " | Copy detected" : ""),
+      event: 'Page exit' + (copied ? ' | Copy detected' : ''),
       page: location.href,
-      referrer: document.referrer || "Direct",
+      referrer: document.referrer || 'Direct',
       engagement: activeSeconds
     };
 
     navigator.sendBeacon(API, JSON.stringify(report));
   }
 
-  document.addEventListener("visibilitychange", function () {
-    if (document.visibilityState === "visible") {
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') {
       if (lastActive === null) lastActive = Date.now();
     } else if (lastActive !== null) {
-      activeSeconds += Math.round(
-        (Date.now() - lastActive) / 1000
-      );
+      activeSeconds += Math.round((Date.now() - lastActive) / 1000);
       lastActive = null;
     }
   });
 
-  document.addEventListener("copy", function () {
+  document.addEventListener('copy', function () {
     copied = true;
   });
 
-  window.addEventListener("pagehide", sendReport);
-
+  window.addEventListener('pagehide', sendReport);
 })();
-
-
