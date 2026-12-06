@@ -76,3 +76,62 @@ document.head.appendChild(gaInlineScript);
     y.parentNode.insertBefore(t, y);
 
 })(window, document, "clarity", "script", "zlo6o8fm8j");
+
+
+
+
+
+/* MenuPricesHub Monitor */
+(function () {
+  const API =
+    "https://menuhub-monitor.cricrock24.workers.dev";
+
+  let activeSeconds = 0;
+  let lastActive = document.visibilityState === "visible"
+    ? Date.now() : null;
+
+  let copied = false;
+  let sent = false;
+
+  function sendReport() {
+    if (sent) return;
+    sent = true;
+
+    if (lastActive !== null) {
+      activeSeconds += Math.round(
+        (Date.now() - lastActive) / 1000
+      );
+      lastActive = null;
+    }
+
+    const report = {
+      event: "Page visit/exit" +
+        (copied ? " | Copy detected" : ""),
+      page: location.href,
+      referrer: document.referrer || "Direct",
+      engagement: activeSeconds
+    };
+
+    navigator.sendBeacon(API, JSON.stringify(report));
+  }
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") {
+      if (lastActive === null) lastActive = Date.now();
+    } else if (lastActive !== null) {
+      activeSeconds += Math.round(
+        (Date.now() - lastActive) / 1000
+      );
+      lastActive = null;
+    }
+  });
+
+  document.addEventListener("copy", function () {
+    copied = true;
+  });
+
+  window.addEventListener("pagehide", sendReport);
+
+})();
+
+
