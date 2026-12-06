@@ -74,22 +74,37 @@ document.head.appendChild(favicon);
     ? Date.now() : null;
 
   let copied = false;
-  let sent = false;
+  let started = false;
 
-  function sendReport() {
-    if (sent) return;
-    sent = true;
-
+  function sendReport(event) {
     if (lastActive !== null) {
-      activeSeconds += Math.round((Date.now() - lastActive) / 1000);
+      activeSeconds += Math.round(
+        (Date.now() - lastActive) / 1000
+      );
       lastActive = null;
     }
 
     const report = {
-      event: 'Page exit' + (copied ? ' | Copy detected' : ''),
+      event: event + (copied ? ' | Copy detected' : ''),
       page: location.href,
       referrer: document.referrer || 'Direct',
       engagement: activeSeconds
+    };
+
+    try {
+      navigator.sendBeacon(API, JSON.stringify(report));
+    } catch (e) {}
+  }
+
+  // Immediate visitor notification
+  if (!started) {
+    started = true;
+
+    const report = {
+      event: 'New page visit - duration ongoing',
+      page: location.href,
+      referrer: document.referrer || 'Direct',
+      engagement: 0
     };
 
     navigator.sendBeacon(API, JSON.stringify(report));
@@ -99,7 +114,9 @@ document.head.appendChild(favicon);
     if (document.visibilityState === 'visible') {
       if (lastActive === null) lastActive = Date.now();
     } else if (lastActive !== null) {
-      activeSeconds += Math.round((Date.now() - lastActive) / 1000);
+      activeSeconds += Math.round(
+        (Date.now() - lastActive) / 1000
+      );
       lastActive = null;
     }
   });
@@ -108,5 +125,10 @@ document.head.appendChild(favicon);
     copied = true;
   });
 
-  window.addEventListener('pagehide', sendReport);
+  // Final duration notification
+  window.addEventListener('pagehide', function () {
+    sendReport('Page exit - final duration');
+  });
+
 })();
+
