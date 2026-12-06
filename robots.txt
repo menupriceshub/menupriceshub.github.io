@@ -12,6 +12,19 @@ Allow: /
 Disallow: /admin.html
 Disallow: /404.html
 
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: GPTBot
+Allow: /
+Disallow: /admin.html
+Disallow: /404.html
+
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: ClaudeBot
+Allow: /
+Disallow: /admin.html
+Disallow: /404.html
 
 User-agent: Bingbot
 Allow: /
