@@ -148,7 +148,7 @@ const mphSkip = /^Asia\/(Shanghai|Urumqi|Chongqing|Harbin)$/.test(mphTz)
 
   window.mphInit = function () {
     grecaptcha.render('mph-rc', {
-      sitekey: '6Ld0O0EuAAAAAGtsSdDjAK1F8Q8GglWSehDHOS6n',
+      sitekey: '6Le7QEEuAAAAABBkWyXzTZycBfYHk3EM2sVBFiQr',
       callback: function () {
         sessionStorage.setItem('mph_ok', '1');
         o.remove();
