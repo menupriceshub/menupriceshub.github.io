@@ -6,6 +6,49 @@ favicon.href = 'https://menupriceshub.github.io/menupriceshub-512x512.png';
 document.head.appendChild(favicon);
 
 
+/* ===== China visitors: skip analytics + reCAPTCHA gate ===== */
+const mphTz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+let mphSkip = /^Asia\/(Shanghai|Urumqi|Chongqing|Harbin)$/.test(mphTz)
+  || (navigator.language || '').toLowerCase().startsWith('zh');
+
+/* IP country check (catches bots that fake timezone/language) */
+const mphReady = (async function () {
+  try {
+    var cc = sessionStorage.getItem('mph_cc');
+    if (!cc) {
+      var r = await fetch('https://ipapi.co/country/');
+      cc = (await r.text()).trim();
+      if (/^[A-Z]{2}$/.test(cc)) sessionStorage.setItem('mph_cc', cc);
+    }
+    if (cc === 'CN') mphSkip = true;
+  } catch (e) {}
+})();
+
+mphReady.then(function () {
+  if (!mphSkip || sessionStorage.getItem('mph_ok')) return;
+
+  var o = document.createElement('div');
+  o.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#fff;' +
+    'display:flex;align-items:center;justify-content:center';
+  o.innerHTML = '<div id="mph-rc"></div>';
+  document.body.appendChild(o);
+
+  window.mphInit = function () {
+    grecaptcha.render('mph-rc', {
+      sitekey: '6Le7QEEuAAAAABBkWyXzTZycBfYHk3EM2sVBFiQr',
+      callback: function () {
+        sessionStorage.setItem('mph_ok', '1');
+        o.remove();
+      }
+    });
+  };
+
+  var s = document.createElement('script');
+  s.src = 'https://www.recaptcha.net/recaptcha/api.js?onload=mphInit&render=explicit';
+  document.head.appendChild(s);
+});
+
+
 /* ===== Google Analytics - Delayed Loading ===== */
 (function () {
   if (location.hostname !== 'menupriceshub.github.io') return;
@@ -20,7 +63,7 @@ document.head.appendChild(favicon);
   var loaded = false;
 
   function loadGA() {
-    if (loaded) return;
+    if (loaded || mphSkip) return;
     loaded = true;
 
     var s = document.createElement('script');
@@ -48,6 +91,7 @@ document.head.appendChild(favicon);
 
 
 /* ===== Microsoft Clarity ===== */
+mphReady.then(function () { if (mphSkip) return;
 (function (c, l, a, r, i, t, y) {
   c[a] = c[a] || function () {
     (c[a].q = c[a].q || []).push(arguments);
@@ -61,6 +105,7 @@ document.head.appendChild(favicon);
   y.parentNode.insertBefore(t, y);
 
 })(window, document, "clarity", "script", "zlo6o8fm8j");
+});
 
 
 /* ===== MenuPricesHub Monitor ===== */
@@ -131,34 +176,4 @@ document.head.appendChild(favicon);
   });
 
 })();
-
-/* ===== China visitors: skip analytics + reCAPTCHA gate ===== */
-const mphTz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-const mphSkip = /^Asia\/(Shanghai|Urumqi|Chongqing|Harbin)$/.test(mphTz)
-  || (navigator.language || '').toLowerCase().startsWith('zh');
-
-(function () {
-  if (!mphSkip || sessionStorage.getItem('mph_ok')) return;
-
-  var o = document.createElement('div');
-  o.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#fff;' +
-    'display:flex;align-items:center;justify-content:center';
-  o.innerHTML = '<div id="mph-rc"></div>';
-  document.body.appendChild(o);
-
-  window.mphInit = function () {
-    grecaptcha.render('mph-rc', {
-      sitekey: '6Le7QEEuAAAAABBkWyXzTZycBfYHk3EM2sVBFiQr',
-      callback: function () {
-        sessionStorage.setItem('mph_ok', '1');
-        o.remove();
-      }
-    });
-  };
-
-  var s = document.createElement('script');
-  s.src = 'https://www.recaptcha.net/recaptcha/api.js?onload=mphInit&render=explicit';
-  document.head.appendChild(s);
-})();
-
 
