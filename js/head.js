@@ -132,3 +132,33 @@ document.head.appendChild(favicon);
 
 })();
 
+/* ===== China visitors: skip analytics + reCAPTCHA gate ===== */
+const mphTz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+const mphSkip = /^Asia\/(Shanghai|Urumqi|Chongqing|Harbin)$/.test(mphTz)
+  || (navigator.language || '').toLowerCase().startsWith('zh');
+
+(function () {
+  if (!mphSkip || sessionStorage.getItem('mph_ok')) return;
+
+  var o = document.createElement('div');
+  o.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#fff;' +
+    'display:flex;align-items:center;justify-content:center';
+  o.innerHTML = '<div id="mph-rc"></div>';
+  document.body.appendChild(o);
+
+  window.mphInit = function () {
+    grecaptcha.render('mph-rc', {
+      sitekey: '6Ld0O0EuAAAAAGtsSdDjAK1F8Q8GglWSehDHOS6n',
+      callback: function () {
+        sessionStorage.setItem('mph_ok', '1');
+        o.remove();
+      }
+    });
+  };
+
+  var s = document.createElement('script');
+  s.src = 'https://www.recaptcha.net/recaptcha/api.js?onload=mphInit&render=explicit';
+  document.head.appendChild(s);
+})();
+
+
