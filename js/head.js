@@ -108,6 +108,9 @@ mphReady.then(function () { if (mphSkip) return;
 });
 
 
+
+
+
 /* ===== MenuPricesHub Monitor ===== */
 (function () {
   if (location.hostname !== 'menupriceshub.github.io') return;
@@ -121,6 +124,57 @@ mphReady.then(function () { if (mphSkip) return;
   let copied = false;
   let started = false;
 
+  // Referrer name + full URL
+  function getReferrerInfo() {
+    const url = document.referrer || '';
+
+    if (!url) {
+      return {
+        name: 'Direct',
+        url: 'Direct'
+      };
+    }
+
+    try {
+      const hostname = new URL(url).hostname
+        .toLowerCase()
+        .replace(/^www\./, '');
+
+      let name = hostname;
+
+      if (hostname === 'google.com' || hostname.endsWith('.google.com')) {
+        name = 'Google';
+      } else if (hostname === 'bing.com' || hostname.endsWith('.bing.com')) {
+        name = 'Bing';
+      } else if (hostname === 'yahoo.com' || hostname.endsWith('.yahoo.com')) {
+        name = 'Yahoo';
+      } else if (hostname === 'facebook.com' || hostname.endsWith('.facebook.com')) {
+        name = 'Facebook';
+      } else if (hostname === 'instagram.com' || hostname.endsWith('.instagram.com')) {
+        name = 'Instagram';
+      } else if (hostname === 'youtube.com' || hostname.endsWith('.youtube.com')) {
+        name = 'YouTube';
+      } else if (hostname === 't.co') {
+        name = 'X (Twitter)';
+      } else if (hostname === 'twitter.com' || hostname.endsWith('.twitter.com')) {
+        name = 'X (Twitter)';
+      }
+
+      return {
+        name: name,
+        url: url
+      };
+
+    } catch (e) {
+      return {
+        name: 'Unknown',
+        url: url
+      };
+    }
+  }
+
+  const referrerInfo = getReferrerInfo();
+
   function sendReport(event) {
     if (lastActive !== null) {
       activeSeconds += Math.round(
@@ -132,7 +186,9 @@ mphReady.then(function () { if (mphSkip) return;
     const report = {
       event: event + (copied ? ' | Copy detected' : ''),
       page: location.href,
-      referrer: document.referrer || 'Direct',
+      referrer: referrerInfo.url,
+      referrerName: referrerInfo.name,
+      referrerUrl: referrerInfo.url,
       engagement: activeSeconds
     };
 
@@ -148,7 +204,9 @@ mphReady.then(function () { if (mphSkip) return;
     const report = {
       event: 'New page visit - duration ongoing',
       page: location.href,
-      referrer: document.referrer || 'Direct',
+      referrer: referrerInfo.url,
+      referrerName: referrerInfo.name,
+      referrerUrl: referrerInfo.url,
       engagement: 0
     };
 
@@ -176,4 +234,3 @@ mphReady.then(function () { if (mphSkip) return;
   });
 
 })();
-
