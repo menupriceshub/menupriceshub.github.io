@@ -1,0 +1,178 @@
+name: Fix H1 and Chipotle text
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "true = sirf report dikhao, kuch change mat karo"
+        required: true
+        default: "true"
+        type: choice
+        options: ["true", "false"]
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply fixes
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          python3 - <<'PY'
+          import os, re, sys
+          dry = os.environ.get("DRY_RUN", "true") == "true"
+          changes = {}
+          errors = []
+
+          def read(p):
+              return open(p, encoding="utf-8").read()
+
+          def put(p, s):
+              changes[p] = s
+
+          def replace_once(p, s, old, new, label):
+              if new in s:
+                  print("  already done:", p, "-", label)
+                  return s
+              if s.count(old) != 1:
+                  errors.append("%s: '%s' pattern %d baar mila (1 chahiye)" % (p, label, s.count(old)))
+                  return s
+              return s.replace(old, new)
+
+          # ---------- 1. H1 on 4 pages ----------
+          # list-your-business.html: hero h2 -> h1 (same look as before)
+          p = "list-your-business.html"
+          s = read(p)
+          old = '<h2>List Your  <span class="red highlight-text">'
+          new = '<h1 style="font-size:1.5em;margin:0.83em 0;color:inherit;animation:none;">List Your  <span class="red highlight-text">'
+          s = replace_once(p, s, old, new, "hero h1 open")
+          old = '</span> &nbsp;<br>Online</h2><br>'
+          new = '</span> &nbsp;<br>Online</h1><br>'
+          s = replace_once(p, s, old, new, "hero h1 close")
+          put(p, s)
+
+          # notifications.html: header h2 -> h1 (same look)
+          p = "notifications.html"
+          s = read(p)
+          s = replace_once(p, s, '<h2>Notifications</h2>', '<h1>Notifications</h1>', "header h1")
+          s = replace_once(p, s,
+              '  .mph-header h2 {\n    font-size: 22px;',
+              '  .mph-header h1 {\n    margin: 0.83em 0;\n    font-size: 22px;',
+              "css h1")
+          put(p, s)
+
+          # cities/index.html: visible H1 under the banner
+          p = "cities/index.html"
+          s = read(p)
+          anchor = '<!-- CITY TABS -->'
+          h1 = ('<h1 style="font-size:24px;line-height:1.3;margin:0 12px 14px;text-align:center;'
+                'font-weight:700;color:#1a1a1a;">Find Restaurants in Your City</h1>\n\n')
+          if "Find Restaurants in Your City</h1>" not in s:
+              if s.count(anchor) != 1:
+                  errors.append(p + ": CITY TABS anchor nahi mila")
+              else:
+                  s = s.replace(anchor, h1 + anchor)
+          put(p, s)
+
+          # blog/index.html: visible H1 after breadcrumb
+          p = "blog/index.html"
+          s = read(p)
+          anchor = '<nav class="breadcrumb" id="breadcrumb1"></nav>\n'
+          h1 = ('<h1 style="font-size:26px;line-height:1.3;margin:8px 12px 14px;'
+                'font-weight:700;color:#1a1a1a;">MenuPricesHub Blog: Menu Guides &amp; Money-Saving Tips</h1>\n')
+          if "MenuPricesHub Blog: Menu Guides" not in s:
+              if s.count(anchor) != 1:
+                  errors.append(p + ": breadcrumb anchor nahi mila")
+              else:
+                  s = s.replace(anchor, anchor + h1)
+          put(p, s)
+
+          # ---------- 2. Chipotle leftovers ----------
+          LINK = ('Check the <a href="#menu-price-table-section1">Price List</a> for the latest rates, '
+                  'or see the <a href="#faq">FAQ</a> for common questions.')
+          TEXT = {}
+          TEXT["the-apple-pan"] = """
+          <p>The Apple Pan menu prices matter to anyone planning a stop at this West Los Angeles landmark on West Pico Boulevard. The restaurant opened in 1947 and is one of the city's longest-running restaurants. It is built around a U-shaped counter, so you eat while watching the cooks work the griddle.</p>
+
+          <p>The Apple Pan was founded by Ellen and Alan Baker, and the small building has stayed a neighborhood favorite for decades. Its simple, short menu and old-fashioned counter service are a big part of the appeal.</p>
+
+          <p>The burgers are the main draw. There are two choices, the Steakburger and the Hickoryburger, which adds the house hickory sauce. Both come with crisp iceberg lettuce, and fries, grilled cheese and a few classic sandwiches round out the savory side. The pies are baked in-house, with apple, banana cream and pecan among the regulars, often served with Danish vanilla ice cream.</p>
+
+          <p>The counter fills up quickly around lunch and dinner, so visiting off-peak usually means a shorter wait. Seating is on a first-come basis, and it is worth checking current payment options before you go. Prices may vary over time. LINK</p>
+          """
+          TEXT["ted-drewes-frozen-custard"] = """
+          <p>Ted Drewes Frozen Custard menu prices are a common search for visitors to St. Louis, where this family-owned stand has been serving frozen custard since 1929. The Chippewa Street location sits on historic Route 66 and has served customers there since 1941, which makes it a classic stop for road-trippers as well as locals.</p>
+
+          <p>The business began with Ted Drewes Sr. and is still run by the family. Unlike ice cream, frozen custard is made with egg yolks, which gives it a denser, smoother texture. In winter the Chippewa stand also sells Christmas trees, a tradition that began in the 1950s.</p>
+
+          <p>The signature order is the concrete, a blended custard treat so thick that it is traditionally handed over upside down. Concretes come in several sizes and can be made with one, two or three flavors, with mix-ins such as nuts and pralines available as extras. The menu also includes malts, shakes, floats and sundaes in different sizes.</p>
+
+          <p>Evenings in summer can be busy, and lines are common, though they usually move quickly. A second location on South Grand Boulevard has operated seasonally, so check which stand is open before you head out. Prices may vary by location. LINK</p>
+          """
+          TEXT["roscoes-house-of-chicken-and-waffles"] = """
+          <p>Roscoe's House of Chicken and Waffles menu prices are listed here for reference. The Los Angeles soul food chain was founded in 1975 by Harlem native Herb Hudson, who opened the first restaurant in Long Beach. It became known for pairing fried chicken with waffles, an idea that was unusual in Southern California at the time.</p>
+
+          <p>Roscoe's built its reputation through word of mouth, including support from entertainers who dined there. In 2011 President Barack Obama stopped in at the Mid-City restaurant, and the visit led the chain to name a menu item after him for a time.</p>
+
+          <p>The menu centers on chicken and waffles, with other soul food favorites such as smothered chicken, grits, biscuits, cornbread and collard greens. The Home Style section lists the plates and combinations, and extras such as syrup, hot sauce and butter are priced separately.</p>
+
+          <p>Important: in early December 2026 the company announced that it was suspending operations at all locations until further notice. Please check the restaurant's official channels for the latest status before planning a visit. The prices on this page come from the last published menu and are kept for reference only. LINK</p>
+          """
+          for slug, body in TEXT.items():
+              p = "restaurants/%s-menu/index.html" % slug
+              s = read(p)
+              body = "\n".join(l.strip() for l in body.strip().splitlines()).replace("LINK", LINK)
+              m = re.search(r'(<div class="overview-text collapsed" id="overviewText">)(.*?)(</div>)', s, re.S)
+              if not m:
+                  errors.append(p + ": overviewText nahi mila"); continue
+              if "Chipotle" not in m.group(2) and "added here" not in m.group(2):
+                  print("  already done:", p, "- overview"); put(p, s); continue
+              s = s[:m.start(2)] + "\n\n" + body + "\n" + s[m.end(2):]
+              put(p, s)
+
+          # imos-pizza: static wrong name in info box (JS fills it normally)
+          p = "restaurants/imos-pizza-menu/index.html"
+          s = read(p)
+          s = replace_once(p, s, '<h3 id="resturant-name1">Chipotle Mexican Grill</h3>',
+                           '<h3 id="resturant-name1"></h3>', "imos name")
+          put(p, s)
+
+          # ---------- Report ----------
+          touched = [p for p, s in changes.items() if read(p) != s]
+          print("Files to change: %d | dry_run=%s" % (len(touched), dry))
+          for p in touched: print("  ", p)
+          if errors:
+              print("ERRORS:"); [print("  -", e) for e in errors]; sys.exit(1)
+
+          # ---------- Validation ----------
+          bad = []
+          for p, s in changes.items():
+              if p.startswith("restaurants/") and re.search(r"chipotle", s, re.I) and "pecan-lodge" not in p:
+                  bad.append(p + ": Chipotle abhi bhi hai")
+              if "added here" in s:
+                  bad.append(p + ": placeholder text bacha")
+              if len(re.findall(r"<h1[\s>]", s)) != 1:
+                  bad.append(p + ": H1 count 1 nahi hai")
+          if bad:
+              print("VALIDATION FAILED:"); [print("  -", b) for b in bad]; sys.exit(1)
+          print("Validation OK")
+          if dry:
+              print("DRY RUN: kuch change nahi hua."); sys.exit(0)
+          for p in touched:
+              open(p, "w", encoding="utf-8", newline="").write(changes[p])
+          print("Written.")
+          PY
+
+      - name: Commit and push
+        if: ${{ inputs.dry_run == 'false' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Kuch change nahi hua."
+          else
+            git commit -m "Fix missing H1 on 4 pages and Chipotle template text on 4 restaurant pages"
+            git push
+          fi
