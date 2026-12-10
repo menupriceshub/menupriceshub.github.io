@@ -48,7 +48,7 @@ loading="lazy">
 </a>
 
 
-<a href="https://transparencyreport.google.com/safe-browsing/search?url=https%3A%2F%2Fmenupriceshub.github.io&hl=en"
+<a href="https://transparencyreport.google.com/safe-browsing/search?url=https%3A%2F%2Fmenupriceshub.in&hl=en"
 target="_blank"
 rel="nofollow">
 

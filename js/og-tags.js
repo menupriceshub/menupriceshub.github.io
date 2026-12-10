@@ -33,7 +33,7 @@
     }
 
     // Canonical URL
-    const siteUrl = "https://menupriceshub.github.io";
+    const siteUrl = "https://menupriceshub.in";
     const pageUrl = new URL(restaurant.url, siteUrl + "/").href;
 
     // Title

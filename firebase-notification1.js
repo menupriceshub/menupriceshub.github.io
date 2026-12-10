@@ -99,7 +99,7 @@ if (notifyBtn) {
         updateCount();
 
         notifyBtn.innerHTML = `
-          <a href="https://menupriceshub.github.io/notifications.html">
+          <a href="https://menupriceshub.in/notifications.html">
             <i class="fa-regular fa-bell bell-icon"></i>
           </a>`;
       } else {

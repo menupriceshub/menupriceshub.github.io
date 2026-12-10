@@ -10,14 +10,14 @@
 (function () {
 
   const NAV_LINKS = [
-    { text: "Home", href: "https://menupriceshub.github.io/" },
-    { text: "Calories & Nutrition", href: "https://menupriceshub.github.io/calories-and-nutrition.html" },
-    { text: "Restaurants", href: "https://menupriceshub.github.io/restaurants/" },
-    { text: "Search", href: "https://menupriceshub.github.io/search.html" },
-    { text: "Categories", href: "https://menupriceshub.github.io/categories/" },
-    { text: "Blog", href: "https://menupriceshub.github.io/blog/" },
-    { text: "Contact", href: "https://menupriceshub.github.io/pages/contact.html" },
-    { text: "List Your Business", href: "https://menupriceshub.github.io/list-your-business.html" }
+    { text: "Home", href: "https://menupriceshub.in/" },
+    { text: "Calories & Nutrition", href: "https://menupriceshub.in/calories-and-nutrition.html" },
+    { text: "Restaurants", href: "https://menupriceshub.in/restaurants/" },
+    { text: "Search", href: "https://menupriceshub.in/search.html" },
+    { text: "Categories", href: "https://menupriceshub.in/categories/" },
+    { text: "Blog", href: "https://menupriceshub.in/blog/" },
+    { text: "Contact", href: "https://menupriceshub.in/pages/contact.html" },
+    { text: "List Your Business", href: "https://menupriceshub.in/list-your-business.html" }
   ];
 
   /* =========================================================

@@ -187,7 +187,7 @@ function bindNotifyButton() {
       updateNotificationStatus();
 
       notifyBtn.innerHTML = `
-        <a href="https://menupriceshub.github.io/notifications.html"
+        <a href="https://menupriceshub.in/notifications.html"
            style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;">
           <i class="fa-regular fa-bell bell-icon"></i>
         </a>`;

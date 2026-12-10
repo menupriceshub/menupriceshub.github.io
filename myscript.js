@@ -1003,7 +1003,7 @@ document.getElementById("notifyBtn").addEventListener("click", async () => {
       showTooltip("Notifications Enabled âœ…");
       updateCount();
       document.getElementById("notifyBtn").innerHTML = `
-    <a href="https://menupriceshub.github.io/notifications.html" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;">
+    <a href="https://menupriceshub.in/notifications.html" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;">
       <i class="fa-regular fa-bell bell-icon"></i>
     </a>`;
     } else {

@@ -20,7 +20,7 @@ document.addEventListener("DOMContentLoaded", () => {
             Get discovered by thousands of customers every day.
           </p>
 
-          <a href="https://menupriceshub.github.io/list-your-business.html"
+          <a href="https://menupriceshub.in/list-your-business.html"
              class="elb-hero-btn">
             List Your Business
           </a>

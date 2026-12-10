@@ -21,7 +21,7 @@
 /* ===== Favicon ===== */
 const favicon = document.createElement('link');
 favicon.rel = 'icon';
-favicon.href = 'https://menupriceshub.github.io/menupriceshub-512x512.png';
+favicon.href = 'https://menupriceshub.in/menupriceshub-512x512.png';
 document.head.appendChild(favicon);
 
 
@@ -70,7 +70,7 @@ mphReady.then(function () {
 
 /* ===== Google Analytics - Delayed Loading ===== */
 (function () {
-  if (location.hostname !== 'menupriceshub.github.io') return;
+  if (!['menupriceshub.in','www.menupriceshub.in'].includes(location.hostname)) return;
   if (navigator.webdriver) return;
 
   window.dataLayer = window.dataLayer || [];
@@ -132,7 +132,7 @@ mphReady.then(function () { if (mphSkip) return;
 
 /* ===== MenuPricesHub Monitor ===== */
 (function () {
-  if (location.hostname !== 'menupriceshub.github.io') return;
+  if (!['menupriceshub.in','www.menupriceshub.in'].includes(location.hostname)) return;
 
   const API = 'https://menuhub-monitor.cricrock24.workers.dev';
 

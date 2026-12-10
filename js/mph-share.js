@@ -3,22 +3,22 @@ const navItems = [
   {
     icon: "fa-home",
     label: "Home",
-    link: "https://menupriceshub.github.io"
+    link: "https://menupriceshub.in"
   },
   {
     icon: "fa-location-dot",
     label: "Cities",
-    link: "https://menupriceshub.github.io/cities/"
+    link: "https://menupriceshub.in/cities/"
   },
   {
     icon: "fa-search",
     label: "Search",
-    link: "https://menupriceshub.github.io/search.html"
+    link: "https://menupriceshub.in/search.html"
   },
   {
     icon: "fa-coffee",
     label: "Menu",
-    link: "https://menupriceshub.github.io/restaurants/"
+    link: "https://menupriceshub.in/restaurants/"
   },
   {
     icon: "fa-share",
