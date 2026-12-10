@@ -8,8 +8,9 @@ document.getElementById("star-rating").innerHTML = `
 <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjCe1-2TeAPox4ArL_E5l5iKlEAkZT0iI-ohr8RZcKJrjc_coRfhHkpr-5aUlgAv6xVJnW29n-anC7utu6Fb1_TwUjpvEWQEDXwkXfm4Vjb4pfoli97nZN_Ad0JiF0Sq6Kiagq_S58QD8VAb3J9kOgn91KrtJmq7jUeRpA1xMgQi6nOX5sezRW0mJsVA8U/s1600/rating-girl-image-2.png" class="corner-img" alt="menupriceshub rating">
 </div>
 
-<div class="rating-card
+<div class="rating-card">
 <h3>How was your experience?</h3>
+
 
 <p>Rate this restaurant and leave a comment.</p>
 
