@@ -1,0 +1,135 @@
+name: Switch to custom domain
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "true = sirf report dikhao, kuch change mat karo"
+        required: true
+        default: "true"
+        type: choice
+        options: ["true", "false"]
+permissions:
+  contents: write
+jobs:
+  switch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Safety check - new domain must work on HTTPS
+        if: ${{ inputs.dry_run == 'false' }}
+        run: |
+          set -e
+          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 https://menupriceshub.in/)
+          echo "https://menupriceshub.in/ -> HTTP $code"
+          if [ "$code" != "200" ]; then
+            echo "STOP: new domain HTTPS par 200 nahi de raha. Pehle Settings > Pages mein Enforce HTTPS karo."
+            exit 1
+          fi
+
+      - name: Replace old domain with new domain
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          python3 - <<'PY'
+          import os, sys, json, subprocess
+          import xml.etree.ElementTree as ET
+
+          OLD = "menupriceshub.github.io"
+          NEW = "menupriceshub.in"
+          SKIP_DIRS = {".git", ".github"}
+          SKIP_FILES = {"CNAME"}
+          dry = os.environ.get("DRY_RUN", "true") == "true"
+
+          # head.js hostname check: allow new domain (and www) so GA / Monitor keep working
+          HOST_OLD = "location.hostname !== 'menupriceshub.github.io'"
+          HOST_NEW = "!['menupriceshub.in','www.menupriceshub.in'].includes(location.hostname)"
+
+          changed, total = [], 0
+          orig_js = {}
+          for root, dirs, files in os.walk("."):
+              dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+              for name in files:
+                  path = os.path.join(root, name)
+                  if name in SKIP_FILES:
+                      continue
+                  try:
+                      with open(path, "rb") as fh:
+                          raw = fh.read()
+                      if b"\0" in raw[:4096]:
+                          continue
+                      s = raw.decode("utf-8")
+                  except Exception:
+                      continue
+                  if OLD not in s:
+                      continue
+                  n = s.count(OLD)
+                  t = s.replace(HOST_OLD, HOST_NEW).replace(OLD, NEW)
+                  total += n
+                  changed.append((path, n))
+                  if name.endswith(".js"):
+                      orig_js[path] = s
+                  if not dry:
+                      with open(path, "w", encoding="utf-8", newline="") as fh:
+                          fh.write(t)
+
+          print("Files: %d | Replacements: %d | dry_run=%s" % (len(changed), total, dry))
+          for p, n in sorted(changed)[:15]:
+              print("  ", p, n)
+          if len(changed) > 15:
+              print("   ... aur %d files" % (len(changed) - 15))
+          if dry:
+              print("DRY RUN: kuch change nahi hua.")
+              sys.exit(0)
+
+          # ---------- Validation (agar fail hua to commit nahi hoga) ----------
+          errors = []
+          for root, dirs, files in os.walk("."):
+              dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+              for name in files:
+                  p = os.path.join(root, name)
+                  try:
+                      s = open(p, encoding="utf-8").read()
+                  except Exception:
+                      continue
+                  if OLD in s and name != "CNAME":
+                      errors.append("old domain bacha: " + p)
+                  if name.endswith(".json"):
+                      try: json.loads(s)
+                      except Exception as e: errors.append("bad JSON %s: %s" % (p, e))
+                  if name.endswith(".xml"):
+                      try: ET.fromstring(s.encode("utf-8"))
+                      except Exception as e: errors.append("bad XML %s: %s" % (p, e))
+                  if name.endswith(".js") and p in orig_js:
+                      # sirf badli hui JS files; error tabhi jab file pehle theek thi aur ab bigdi
+                      def bad(path):
+                          return subprocess.run(["node", "--check", path], capture_output=True).returncode != 0
+                      if bad(p):
+                          tmp = "/tmp/orig_check.js"
+                          open(tmp, "w", encoding="utf-8").write(orig_js[p])
+                          if not bad(tmp):
+                              errors.append("JS toot gayi: " + p)
+          head = open("js/head.js", encoding="utf-8").read()
+          if "location.hostname !== 'menupriceshub.in'" in head:
+              errors.append("head.js hostname check galat")
+          if open("CNAME").read().strip() != NEW:
+              errors.append("CNAME badal gaya")
+          if errors:
+              print("VALIDATION FAILED:")
+              for e in errors[:50]: print("  -", e)
+              sys.exit(1)
+          print("Validation OK")
+          PY
+
+      - name: Commit and push
+        if: ${{ inputs.dry_run == 'false' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Kuch change nahi hua."
+          else
+            git commit -m "Switch all URLs to custom domain menupriceshub.in"
+            git push
+          fi
