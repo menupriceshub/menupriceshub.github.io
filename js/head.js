@@ -1,4 +1,23 @@
 
+// Google Analytics 4
+(function () {
+  const script = document.createElement('script');
+  script.async = true;
+  script.src = 'https://www.googletagmanager.com/gtag/js?id=G-120B2PKSDH';
+  document.head.appendChild(script);
+
+  window.dataLayer = window.dataLayer || [];
+  function gtag() {
+    window.dataLayer.push(arguments);
+  }
+
+  window.gtag = gtag;
+  gtag('js', new Date());
+  gtag('config', 'G-120B2PKSDH');
+})();
+
+
+
 /* ===== Favicon ===== */
 const favicon = document.createElement('link');
 favicon.rel = 'icon';
