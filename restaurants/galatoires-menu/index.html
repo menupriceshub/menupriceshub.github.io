@@ -367,6 +367,80 @@ Reviews
 <section id="star-rating"></section>
 
 
+<style>
+.mph-like {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 22px;
+  border: 1px solid #ff4d00;
+  border-radius: 10px;
+  background: #fff;
+  color: #ff4d00;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mph-like.liked {
+  background: #fff0e9;
+}
+</style>
+
+<button class="mph-like" id="mphLike" type="button">
+  <span id="mphLikeIcon">👍</span>
+  <span id="mphLikeText">Like this restaurant</span>
+</button>
+
+<script>
+(function () {
+  const btn = document.getElementById("mphLike");
+  const icon = document.getElementById("mphLikeIcon");
+  const label = document.getElementById("mphLikeText");
+
+  if (!btn) return;
+
+  const key = "mph_like_" + location.pathname;
+
+  let liked = localStorage.getItem(key) === "1";
+
+  function updateButton() {
+    btn.classList.toggle("liked", liked);
+    icon.textContent = liked ? "❤️" : "👍";
+    label.textContent = liked ? "Liked" : "Like this restaurant";
+  }
+
+  updateButton();
+
+  btn.addEventListener("click", function () {
+    const eventName = liked
+      ? "restaurant_unlike"
+      : "restaurant_like";
+
+    const newState = !liked;
+
+    if (typeof gtag === "function") {
+      gtag("event", eventName, {
+        page_location: location.href,
+        page_title: document.title,
+        restaurant_name: document.title,
+        send_to: "G-120B2PKSDH"
+      });
+    }
+
+    liked = newState;
+
+    if (liked) {
+      localStorage.setItem(key, "1");
+    } else {
+      localStorage.removeItem(key);
+    }
+
+    updateButton();
+  });
+})();
+</script>
+
 
  <!-- FAQ -->
 <section id="faq">
