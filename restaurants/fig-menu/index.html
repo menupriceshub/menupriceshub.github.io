@@ -367,6 +367,78 @@ Reviews
 
 
 
+<style>
+.mph-like {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 22px;
+  border: 1px solid #ff4d00;
+  border-radius: 10px;
+  background: white;
+  color: #ff4d00;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mph-like.liked {
+  background: #fff0e9;
+}
+.mph-like:disabled {
+  opacity: .7;
+  cursor: default;
+}
+</style>
+
+<button class="mph-like" id="mphLike">
+  <span id="mphLikeIcon">👍</span>
+  <span id="mphLikeText">Like this restaurant</span>
+</button>
+
+<script>
+(function () {
+  const btn = document.getElementById("mphLike");
+  const icon = document.getElementById("mphLikeIcon");
+  const label = document.getElementById("mphLikeText");
+
+  if (!btn) return;
+
+  const pageUrl = window.location.href;
+  const pageTitle = document.title;
+
+  // Prevent repeated clicks on the same page in this tab
+  const storageKey = "mph_liked_" + location.pathname;
+
+  if (sessionStorage.getItem(storageKey)) {
+    btn.classList.add("liked");
+    icon.textContent = "❤️";
+    label.textContent = "Liked";
+    btn.disabled = true;
+  }
+
+  btn.addEventListener("click", function () {
+    if (sessionStorage.getItem(storageKey)) return;
+
+    if (typeof gtag === "function") {
+      gtag("event", "restaurant_like", {
+        page_location: pageUrl,
+        page_title: pageTitle,
+        restaurant_name: pageTitle,
+        send_to: "G-120B2PKSDH"
+      });
+    }
+
+    sessionStorage.setItem(storageKey, "1");
+
+    btn.classList.add("liked");
+    icon.textContent = "❤️";
+    label.textContent = "Liked";
+    btn.disabled = true;
+  });
+})();
+</script>
+
  <!-- FAQ -->
 <section id="faq">
   <div id="faq-container1">
