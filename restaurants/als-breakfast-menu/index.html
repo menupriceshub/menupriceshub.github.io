@@ -404,5 +404,95 @@ Reviews
   <div id="customTooltip" class="custom-tooltip"></div>
 
   
+<style>
+.mph-like {
+  position: absolute;
+  right: 12px;
+  bottom: 65px;
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #eee;
+  border-radius: 50%;
+  background: #fff;
+  color: #555;
+  font-size: 19px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+  z-index: 5;
+  padding: 0;
+}
+
+.mph-like.liked {
+  background: #fff0e9;
+  color: #ff4d00;
+  border-color: #ff4d00;
+}
+
+.mph-like:active {
+  transform: scale(0.9);
+}
+</style>
+
+<!-- Add this button inside your restaurant card div -->
+<button class="mph-like" id="mphLike" type="button"
+        aria-label="Like this restaurant">
+  <i class="fa-regular fa-heart" id="mphLikeIcon"></i>
+</button>
+
+<script>
+(function () {
+  const btn = document.getElementById("mphLike");
+  const icon = document.getElementById("mphLikeIcon");
+
+  if (!btn || !icon) return;
+
+  const key = "mph_like_" + location.pathname;
+  let liked = localStorage.getItem(key) === "1";
+
+  function updateButton() {
+    btn.classList.toggle("liked", liked);
+
+    icon.className = liked
+      ? "fa-solid fa-heart"
+      : "fa-regular fa-heart";
+
+    btn.setAttribute(
+      "aria-label",
+      liked ? "Unlike this restaurant" : "Like this restaurant"
+    );
+  }
+
+  updateButton();
+
+  btn.addEventListener("click", function () {
+    const eventName = liked
+      ? "restaurant_unlike"
+      : "restaurant_like";
+
+    liked = !liked;
+
+    if (liked) {
+      localStorage.setItem(key, "1");
+    } else {
+      localStorage.removeItem(key);
+    }
+
+    if (typeof gtag === "function") {
+      gtag("event", eventName, {
+        page_location: location.href,
+        page_title: document.title,
+        restaurant_name: document.title,
+        send_to: "G-120B2PKSDH"
+      });
+    }
+
+    updateButton();
+  });
+})();
+</script>
+
  </body>
 </html>
