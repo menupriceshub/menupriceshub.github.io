@@ -408,7 +408,7 @@ Reviews
 .mph-like {
   position: fixed;
   right: 16px;
-  bottom: 80px;
+  bottom: 89px;
   width: 48px;
   height: 48px;
   display: flex;
@@ -423,6 +423,22 @@ Reviews
   box-shadow: 0 3px 10px rgba(0,0,0,0.15);
   z-index: 999;
   padding: 0;
+
+  /* Initially hidden */
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+
+  transition:
+    opacity 0.3s ease,
+    visibility 0.3s ease,
+    transform 0.2s ease;
+}
+
+.mph-like.show {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
 }
 
 .mph-like.liked {
@@ -436,7 +452,6 @@ Reviews
 }
 </style>
 
-<!-- Add this button inside your restaurant card div -->
 <button class="mph-like" id="mphLike" type="button"
         aria-label="Like this restaurant">
   <i class="fa-regular fa-heart" id="mphLikeIcon"></i>
@@ -450,8 +465,10 @@ Reviews
   if (!btn || !icon) return;
 
   const key = "mph_like_" + location.pathname;
+
   let liked = localStorage.getItem(key) === "1";
 
+  // Update like button
   function updateButton() {
     btn.classList.toggle("liked", liked);
 
@@ -465,9 +482,29 @@ Reviews
     );
   }
 
-  updateButton();
+  // Show button after 30% page scroll
+  function checkScroll() {
+    const scrollable =
+      document.documentElement.scrollHeight - window.innerHeight;
 
+    const scrollPercent = scrollable > 0
+      ? (window.scrollY / scrollable) * 100
+      : 0;
+
+    btn.classList.toggle("show", scrollPercent >= 30);
+  }
+
+  // Initial setup
+  updateButton();
+  checkScroll();
+
+  window.addEventListener("scroll", checkScroll, {
+    passive: true
+  });
+
+  // Like / Unlike click
   btn.addEventListener("click", function () {
+
     const eventName = liked
       ? "restaurant_unlike"
       : "restaurant_like";
@@ -480,6 +517,7 @@ Reviews
       localStorage.removeItem(key);
     }
 
+    // GA4 tracking
     if (typeof gtag === "function") {
       gtag("event", eventName, {
         page_location: location.href,
@@ -491,8 +529,10 @@ Reviews
 
     updateButton();
   });
+
 })();
 </script>
+
 
  </body>
 </html>
