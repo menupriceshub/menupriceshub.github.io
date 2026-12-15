@@ -1,0 +1,90 @@
+name: Like button notification (ntfy)
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "true = sirf check karo, kuch change mat karo"
+        required: true
+        default: "true"
+        type: choice
+        options: ["true", "false"]
+
+permissions:
+  contents: write
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Append snippet to js/head.js
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          cat > /tmp/like.js <<'JSEOF'
+
+          /* ===== Like button -> ntfy notification (via menuhub-likes Worker) ===== */
+          (function () {
+            if (!['menupriceshub.in','www.menupriceshub.in'].includes(location.hostname)) return;
+
+            const API = 'https://menuhub-likes.cricrock24.workers.dev';
+
+            document.addEventListener('click', function (e) {
+              const btn = e.target.closest && e.target.closest('#mphLike');
+              if (!btn) return;
+
+              // button ka apna handler pehle chalta hai, phir ye
+              setTimeout(function () {
+                let liked = false;
+                try {
+                  liked = localStorage.getItem('mph_like_' + location.pathname) === '1';
+                } catch (err) {}
+                if (!liked) return; // sirf Like par notification, Unlike par nahi
+
+                let refName = 'Direct';
+                try {
+                  if (document.referrer) refName = new URL(document.referrer).hostname.replace(/^www\./, '');
+                } catch (err) {}
+
+                const report = {
+                  event: '❤️ Restaurant LIKED',
+                  page: location.href,
+                  referrer: document.referrer || 'Direct',
+                  referrerName: refName,
+                  referrerUrl: document.referrer || 'Direct',
+                  engagement: 0
+                };
+
+                try { navigator.sendBeacon(API, JSON.stringify(report)); } catch (err) {}
+              }, 0);
+            });
+          })();
+
+          JSEOF
+          if grep -q "Like button -> ntfy notification" js/head.js; then
+            echo "Snippet pehle se hai. Kuch nahi karna."; exit 0
+          fi
+          cat js/head.js /tmp/like.js > /tmp/head_new.js
+          node --check /tmp/head_new.js && echo "JS syntax OK"
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "DRY RUN: kuch change nahi hua. Ye add hoga:"; cat /tmp/like.js; exit 0
+          fi
+          cp /tmp/head_new.js js/head.js
+          echo "js/head.js updated."
+
+      - name: Commit and push
+        if: ${{ inputs.dry_run == 'false' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Kuch change nahi hua."
+          else
+            git commit -m "Send ntfy notification when a visitor likes a restaurant"
+            git push
+          fi
