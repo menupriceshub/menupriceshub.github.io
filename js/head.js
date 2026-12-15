@@ -263,3 +263,41 @@ mphReady.then(function () { if (mphSkip) return;
   });
 
 })();
+
+
+
+/* ===== Like button -> ntfy notification (via menuhub-likes Worker) ===== */
+(function () {
+  if (!['menupriceshub.in','www.menupriceshub.in'].includes(location.hostname)) return;
+
+  const API = 'https://menuhub-likes-worker.cricrock24.workers.dev';
+
+  document.addEventListener('click', function (e) {
+    const btn = e.target.closest && e.target.closest('#mphLike');
+    if (!btn) return;
+
+    setTimeout(function () {
+      let liked = false;
+      try {
+        liked = localStorage.getItem('mph_like_' + location.pathname) === '1';
+      } catch (err) {}
+      if (!liked) return; // sirf Like par, Unlike par nahi
+
+      let refName = 'Direct';
+      try {
+        if (document.referrer) refName = new URL(document.referrer).hostname.replace(/^www\./, '');
+      } catch (err) {}
+
+      const report = {
+        event: 'restaurant_like',
+        page: location.href,
+        referrer: document.referrer || 'Direct',
+        referrerName: refName,
+        referrerUrl: document.referrer || 'Direct',
+        engagement: 0
+      };
+
+      try { navigator.sendBeacon(API, JSON.stringify(report)); } catch (err) {}
+    }, 0);
+  });
+})();
