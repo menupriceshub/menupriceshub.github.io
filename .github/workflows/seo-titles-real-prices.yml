@@ -1,0 +1,135 @@
+name: SEO titles with real prices (24 pages)
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "true = sirf report dikhao, kuch change mat karo"
+        required: true
+        default: "true"
+        type: choice
+        options: ["true", "false"]
+
+permissions:
+  contents: write
+
+jobs:
+  seo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Rewrite titles and descriptions
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          cat > /tmp/apply.py <<'PYEOF'
+          import re, os, sys, html
+
+          DRY = os.environ.get("DRY_RUN", "true") == "true"
+
+          # slug: (title, description)   -- prices verified against data/restaurant-table/*.json
+          E = {
+           "peter-luger-steak-house": ("Peter Luger Menu Prices 2026: Steak for Two $155.90",
+            "Peter Luger Steak House Brooklyn menu prices 2026: steak for two $155.90, for three $233.85, Luger-Burger $22.95, lamb chop $36.95. Hours & reviews."),
+           "imos-pizza": ("Imo's Pizza Menu Prices 2026: XL Pizza from $19.90",
+            "How much is Imo's Pizza? XL 16\" cheese pizza $19.90, BBQ Chicken $22.70, Deluxe $27.05, CrunchImo from $9.99. St. Louis menu, hours & reviews."),
+           "original-tommys": ("Original Tommy's LA Menu Prices 2026: Burgers $7.20+",
+            "How much is Original Tommy's? Hamburger $7.20, cheeseburger $8.40, double cheeseburger $9.95, chili fries $8.55. Los Angeles menu, hours & reviews."),
+           "fig": ("FIG Charleston Menu Prices 2026: Dishes from $16",
+            "FIG Charleston menu prices 2026: broiled oysters $19, chicken liver pate $23, blue crab ravioli $33, desserts $10-$15. Seasonal Southern menu, hours & reviews."),
+           "cattlemens-steakhouse": ("Cattlemen's Steakhouse Menu Prices 2026: Ribeye $39",
+            "How much is Cattlemen's Steakhouse? Rib Eye $39, Filet Mignon $45, T-Bone $46, 24 oz Porterhouse $55. Oklahoma City menu, hours & reviews."),
+           "dicks-drive-in": ("Dick's Drive-In Menu Prices 2026: Deluxe $5.75 | Seattle",
+            "Dick's Drive-In Seattle menu prices 2026: Deluxe $5.75, Special $3.50, cheeseburger $3.25, hamburger $2.70, fries $2.95. Locations, hours & reviews."),
+           "commanders-palace": ("Commander's Palace Menu Prices 2026: Creole Lunch $49",
+            "Commander's Palace New Orleans menu prices 2026: Creole luncheon $49, 2-course lunch specials $23-$25, entrees $16-$44, turtle soup $12. Hours & location."),
+           "grimaldis-pizzeria": ("Grimaldi's Pizzeria Menu Prices 2026: Margherita $31.05",
+            "Grimaldi's Pizzeria Brooklyn menu prices 2026: Margherita $31.05, white pizza $29.90, Brooklyn Bridge $39.10, calzone $29.90. Hours & reviews."),
+           "gates-bar-b-q": ("Gates BBQ Menu Prices 2026: Party Trays from $94.95",
+            "Gates Bar-B-Q Kansas City menu prices 2026: party trays from $94.95, fries $6.95, onion rings $7.95, BBQ beans $3.50, Yammer pie $5.95. Hours & locations."),
+           "marufuku-ramen": ("Marufuku Ramen Menu Prices 2026: Tonkotsu $18 | SF",
+            "Marufuku Ramen San Francisco menu prices 2026: Hakata Tonkotsu $18, Tonkotsu DX $22, Chicken Paitan $18, Spicy TanTan Men $19.50. Hours & reviews."),
+           "canters-deli": ("Canter's Deli Menu Prices 2026: Pastrami $22.50 | LA",
+            "Canter's Deli Los Angeles menu prices 2026: hot pastrami $22.50, pastrami Reuben $23.95, pastrami dip $23.95, matzo brei $15.95. Hours & reviews."),
+           "great-lakes-brewing-company": ("Great Lakes Brewing Company Menu Prices 2026: Burgers $16",
+            "Great Lakes Brewing Company Cleveland menu prices 2026: Fitz Burger $18, fish & chips $18, pierogi $8, pub wings $14, sausage sampler $18. Hours & reviews."),
+           "philippe-the-original": ("Philippe The Original Menu Prices 2026: French Dip $14.95",
+            "Philippe The Original Los Angeles menu prices 2026: beef dip $14.95, pork dip $14.95, lamb dip $16.50, pastrami dip $16.50, pie slice $7.95. Hours & reviews."),
+           "franklin-barbecue": ("Franklin Barbecue Menu Prices 2026: Brisket $39/lb",
+            "Franklin Barbecue Austin menu prices 2026: brisket $39/lb, pork ribs $34/lb, pulled pork $32/lb, sausage $26/lb, brisket sandwich $18.50. Hours & reviews."),
+           "arthur-bryants-barbeque": ("Arthur Bryant's Menu Prices 2026: Burnt Ends $20.50",
+            "Arthur Bryant's Barbeque Kansas City menu prices 2026: burnt ends $20.50, sliced pork $13.50, spare ribs half slab $18.50, full slab $30.95. Hours & reviews."),
+           "barney-greengrass": ("Barney Greengrass Menu Prices 2026: Sturgeon $25",
+            "Barney Greengrass NYC menu prices 2026: sturgeon $25, Nova Scotia salmon $21, sturgeon & Nova combo $27.50, scrambled eggs with sturgeon $24. Hours & reviews."),
+           "lb-spumoni-gardens": ("L&B Spumoni Gardens Menu Prices 2026: Sicilian Pie $35",
+            "L&B Spumoni Gardens Brooklyn menu prices 2026: Sicilian square pie $35, large round cheese pie $24, chicken Marie $25.25, rice balls $13.75. Hours & reviews."),
+           "genos-steaks": ("Geno's Steaks Menu Prices 2026: Cheesesteak $9.25 | Philly",
+            "Geno's Steaks Philadelphia menu prices 2026: steak $8.33, cheesesteak with Whiz, American or provolone $9.25, steak hoagie $9.72. Hours & reviews."),
+           "skyline-chili": ("Skyline Chili Menu Prices 2026: Cheese Coney $3.19",
+            "Skyline Chili Cincinnati menu prices 2026: cheese coney $3.19, 3-way, 4-way and 5-way from $7.49, chili cheese fries $7.99, Skyline dip $8.79. Hours & reviews."),
+           "casa-bonita": ("Casa Bonita Menu Prices 2026: Lunch $29.99, Dinner $39.99",
+            "How much is Casa Bonita? Weekday lunch entree $29.99, all other times $39.99, kids' meal $19.99-$24.99, dessert $8. Denver menu, hours & location."),
+           "galatoires": ("Galatoire's Menu Prices 2026: Filet $60, Remoulade $17",
+            "Galatoire's New Orleans menu prices 2026: shrimp remoulade $17, oysters Rockefeller $20, crab maison $21, filet mignon $60. Hours & location."),
+           "pequods-pizza": ("Pequod's Pizza Menu Prices 2026: Pan Pizza from $11.75",
+            "Pequod's Pizza Chicago menu prices 2026: pan pizza from $11.75, thin crust from $15.55, 7\" lunch pan pizza $8.95, Italian beef $11.65. Hours & reviews."),
+           "minetta-tavern": ("Minetta Tavern Menu Prices 2026: Black Label Burger $30",
+            "Minetta Tavern NYC menu prices 2026: Black Label Burger $30, Minetta burger $22, steak frites $35, steak tartare $22. Hours & location."),
+           "balthazar": ("Balthazar Menu Prices 2026: Eggs Benedict $15-$23",
+            "Balthazar NYC breakfast menu prices 2026: eggs Benedict $15-$23, full English breakfast $23, croissant $4.50, oysters half dozen $24. Hours & location."),
+          }
+
+          def esc(t): return html.escape(t, quote=True).replace("&#x27;", "'")
+
+          def sub(s, pat, val):
+              new, n = re.subn(pat, lambda m: m.group(1) + val + m.group(2), s, count=1)
+              return new, n
+
+          report, bad, out = [], [], {}
+          for slug, (title, desc) in E.items():
+              p = f"restaurants/{slug}-menu/index.html"
+              if not os.path.exists(p):
+                  bad.append(f"{slug}: file nahi mila"); continue
+              if len(title) > 60: bad.append(f"{slug}: title {len(title)} chars (>60)")
+              if len(desc) > 160: bad.append(f"{slug}: description {len(desc)} chars (>160)")
+              s = open(p, encoding="utf-8", newline="").read()
+              old_title = re.search(r"<title>(.*?)</title>", s, re.S)
+              et, ed = esc(title), esc(desc)
+              s, n1 = sub(s, r"(<title>)[^<]*(</title>)", et)
+              s, n2 = sub(s, r'(<meta name="description" content=")[^"]*(")', ed)
+              s, n3 = sub(s, r'(<meta property="og:title" content=")[^"]*(")', et)
+              s, n4 = sub(s, r'(<meta property="og:description" content=")[^"]*(")', ed)
+              s, n5 = sub(s, r'(<meta name="twitter:title" content=")[^"]*(")', et)
+              s, n6 = sub(s, r'(<meta name="twitter:description" content=")[^"]*(")', ed)
+              if (n1, n2) != (1, 1): bad.append(f"{slug}: title/description tag nahi mila")
+              out[p] = s
+              report.append(f"{slug}\n   OLD: {old_title.group(1).strip() if old_title else '?'}\n   NEW: {title}  [{len(title)}]  tags={n1}{n2}{n3}{n4}{n5}{n6}")
+
+          print("\n".join(report))
+          if bad:
+              print("\nVALIDATION FAILED:"); [print("  -", b) for b in bad]; sys.exit(1)
+          print(f"\nValidation OK: {len(out)} pages")
+          if DRY:
+              print("DRY RUN: kuch change nahi hua."); sys.exit(0)
+          for p, s in out.items():
+              open(p, "w", encoding="utf-8", newline="").write(s)
+          print("Written.")
+
+          PYEOF
+          python3 /tmp/apply.py
+
+      - name: Commit and push
+        if: ${{ inputs.dry_run == 'false' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Kuch change nahi hua."
+          else
+            git commit -m "SEO: titles and descriptions with real prices on 24 restaurant pages"
+            git push
+          fi
