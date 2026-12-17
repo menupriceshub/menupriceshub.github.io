@@ -1,0 +1,65 @@
+name: Remove broken citytab1x.js line from city pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "true = sirf list dikhao, kuch change mat karo"
+        required: true
+        default: "true"
+        type: choice
+        options: ["true", "false"]
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Remove citytab1x.js script line
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          cat > /tmp/fix.py <<'PYEOF'
+          import os, re, glob, sys
+          DRY = os.environ.get("DRY_RUN", "true") == "true"
+          pat = re.compile(r'^[ \t]*<script[^>]*src="/js/citytab1x\.js"[^>]*></script>[ \t]*\r?\n', re.M)
+          changed = []
+          for f in sorted(glob.glob("**/*.html", recursive=True)):
+              s = open(f, encoding="utf-8", newline="").read()
+              new, n = pat.subn("", s)
+              if n:
+                  changed.append((f, n))
+                  if not DRY:
+                      open(f, "w", encoding="utf-8", newline="").write(new)
+          for f, n in changed:
+              print(f"{f}: {n} line hatayi")
+          left = 0
+          if not DRY:
+              for f in glob.glob("**/*.html", recursive=True):
+                  if "citytab1x" in open(f, encoding="utf-8", errors="ignore").read(): left += 1
+          print(f"\nTotal pages: {len(changed)}")
+          if DRY: print("DRY RUN: kuch change nahi hua.")
+          else: print(f"Baaki pages me citytab1x bacha: {left}")
+          if not DRY and left: sys.exit(1)
+
+          PYEOF
+          python3 /tmp/fix.py
+
+      - name: Commit and push
+        if: ${{ inputs.dry_run == 'false' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Kuch change nahi hua."
+          else
+            git commit -m "Remove missing citytab1x.js script line from city pages (404 fix)"
+            git push
+          fi
