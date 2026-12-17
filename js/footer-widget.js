@@ -17,7 +17,7 @@ html += `
 column.links.forEach(link => {
 
 html += `
-<a href="${link.url}">${link.name}</a>
+<a href="${link.url}"${link.rel ? ` rel="${link.rel}"` : ""}>${link.name}</a>
 `;
 
 });
