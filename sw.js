@@ -1,3 +1,4 @@
+importScripts("/firebase-messaging-sw.js");
 const CACHE_NAME = "menupriceshub-v1";
 
 const FILES_TO_CACHE = [
