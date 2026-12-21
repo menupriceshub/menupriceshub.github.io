@@ -1,0 +1,77 @@
+name: Update favicon everywhere
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "true = sirf check (kuch change nahi), false = commit karo"
+        required: true
+        default: "true"
+
+permissions:
+  contents: write
+
+jobs:
+  favicon:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Replace favicon links in all pages
+        run: |
+          cat > fav.py <<'PY'
+          import re, pathlib
+
+          BLOCK = (
+              '<link rel="icon" href="/favicon.ico" sizes="48x48">\n'
+              '<link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96">\n'
+              '<link rel="icon" type="image/png" href="/favicon-48x48.png" sizes="48x48">\n'
+          )
+          # any <link rel="icon"/"shortcut icon"> that points to the old menupriceshub-*.png
+          pat = re.compile(
+              r'^[ \t]*<link\b[^>]*rel="(?:shortcut )?icon"[^>]*menupriceshub-(?:192x192|512x512)\.png[^>]*>[ \t]*\r?\n?',
+              re.M)
+
+          changed = 0
+          for p in pathlib.Path('.').rglob('*.html'):
+              if '.git' in p.parts:
+                  continue
+              s = p.read_text(encoding='utf-8')
+              if not pat.search(s):
+                  continue
+              first = [True]
+              def rep(m):
+                  if first[0]:
+                      first[0] = False
+                      return BLOCK
+                  return ''
+              n = pat.sub(rep, s)
+              if n != s:
+                  p.write_text(n, encoding='utf-8')
+                  changed += 1
+                  print('html updated:', p)
+
+          h = pathlib.Path('js/head.js')
+          if h.exists():
+              s = h.read_text(encoding='utf-8')
+              n = s.replace("https://menupriceshub.in/menupriceshub-512x512.png",
+                            "https://menupriceshub.in/favicon-96x96.png")
+              if n != s:
+                  h.write_text(n, encoding='utf-8')
+                  print('head.js updated')
+                  changed += 1
+          print('TOTAL files changed:', changed)
+          PY
+          python3 fav.py
+          rm fav.py
+
+      - name: Show changed files
+        run: git status --short | head -200
+
+      - name: Commit and push
+        if: ${{ github.event.inputs.dry_run == 'false' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo "Nothing to commit" || (git commit -m "Update favicon links on all pages" && git push)
