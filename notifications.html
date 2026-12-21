@@ -245,11 +245,89 @@
   <div class="mph-header">
     <div class="mph-header-left">
       <h1>Notifications</h1>
-      <span class="mph-badge">2</span>
+      <span class="mph-badge"></span>
     </div>
     <button class="mph-mark-btn">Mark all read</button>
   </div>
 
+
+
+
+  
+
+<div class="notification-empty">
+  <div class="notification-icon">
+    <svg viewBox="0 0 24 24" fill="none">
+      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"
+        stroke="currentColor" stroke-width="1.7"
+        stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M10 21h4" stroke="currentColor"
+        stroke-width="1.7" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <h3>No notifications yet</h3>
+  <p>You're all caught up! We'll notify you when there's something new.</p>
+</div>
+
+<style>
+.notification-empty {
+  width: 100%;
+  max-width: 480px;
+  margin: 20px auto;
+  padding: 38px 20px;
+  box-sizing: border-box;
+  text-align: center;
+  background: #fff;
+  border: 1px solid #eee;
+  border-radius: 14px;
+  font-family: Arial, sans-serif;
+}
+
+.notification-icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff1eb;
+  border-radius: 50%;
+  color: #ff4d00;
+}
+
+.notification-icon svg {
+  width: 30px;
+  height: 30px;
+}
+
+.notification-empty h3 {
+  margin: 0 0 9px;
+  font-size: 19px;
+  font-weight: 700;
+  color: #172033;
+}
+
+.notification-empty p {
+  max-width: 300px;
+  margin: 0 auto;
+  color: #7b8494;
+  font-size: 14px;
+  line-height: 1.6;
+}
+</style>
+
+
+
+
+
+
+
+
+
+
+  
+  
   <!-- LIST -->
   <div class="mph-notify-list">
 
