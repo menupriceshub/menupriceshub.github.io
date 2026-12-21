@@ -34,7 +34,7 @@ const db = getFirestore(app);
    SERVICE WORKER REGISTER
 ========================================================= */
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("/firebase-messaging-sw.js")
+  navigator.serviceWorker.register("/sw.js")
     .then(() => console.log("Notification SW Registered"))
     .catch(err => console.error("SW Error:", err));
 }
