@@ -319,7 +319,10 @@
 
 
 
-
+<!-- Latest Blog Post -->
+<section class="mph-latest-wrap" id="mph-latest-blog">
+</section>
+<script src="/js/latest-blog1.js" defer></script>
 
 
 
@@ -328,61 +331,7 @@
 
   
   
-  <!-- LIST -->
-  <div class="mph-notify-list">
-
-    <a href="#" class="mph-notify-card unread">
-      <span class="mph-dot"></span>
-      <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?q=80&w=1081&auto=format&fit=crop" alt="">
-      <div class="mph-notify-content">
-        <h3>New McDonald's Menu Updated</h3>
-        <p>Latest menu prices and combo offers are now available.</p>
-        <span>Yesterday</span>
-      </div>
-    </a>
-
-    <a href="#" class="mph-notify-card unread">
-
-      <img src="https://images.unsplash.com/photo-1565958011703-44f9829ba187?q=80&w=1365&auto=format&fit=crop" alt="">
-      <div class="mph-notify-content">
-        <h3>KFC Menu Prices Updated</h3>
-        <p>Check the latest chicken buckets and meal prices.</p>
-        <span>Yesterday</span>
-      </div>
-    </a>
-
-    <a href="#" class="mph-notify-card">
-      
-      <img src="https://images.unsplash.com/photo-1741541443165-39b681d127c1?q=80&w=1172&auto=format&fit=crop" alt="">
-      <div class="mph-notify-content">
-        <h3>Burger King Deals Live</h3>
-        <p>New weekend offers and value meals are now available.</p>
-        <span>2 days ago</span>
-      </div>
-    </a>
-
-    <a href="#" class="mph-notify-card">
-      
-      <img src="https://images.unsplash.com/photo-1571091718767-18b5b1457add?q=80&w=1172&auto=format&fit=crop" alt="">
-      <div class="mph-notify-content">
-        <h3>Pizza Hut Menu Refreshed</h3>
-        <p>Check the latest chicken buckets and meal prices. Check the latest chicken buckets and meal prices. Check the latest chicken buckets and meal prices.</p>
-      </div>
-    </a>
-
-    <a href="#" class="mph-notify-card">
-
-      <img src="https://images.unsplash.com/photo-1598679253544-2c97992403ea?w=1200&auto=format&fit=crop&q=60" alt="">
-      <div class="mph-notify-content">
-        <h3>Subway Fresh Deals</h3>
-        <p>Check the latest chicken buckets and meal prices.</p>
-        <span>Yesterday</span>
-      </div>
-    </a>
-
-  </div>
-</div>
-
+  
 <script>
 fetch("notifications.json?t=" + Date.now())
 .then(res => res.json())
