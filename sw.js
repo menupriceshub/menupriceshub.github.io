@@ -3,11 +3,7 @@ const CACHE_NAME = "menupriceshub-v1";
 const FILES_TO_CACHE = [
   "/",
   "/index.html",
-  "/manifest.json",
-  "/header-widget.js",
-  "/review-widget.js",
-  "/review-widget.css",
-  "/install-app.js"
+  "/manifest.json"
 ];
 
 // Install
