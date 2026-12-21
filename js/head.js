@@ -31,7 +31,7 @@
 /* ===== Favicon ===== */
 const favicon = document.createElement('link');
 favicon.rel = 'icon';
-favicon.href = 'https://menupriceshub.in/menupriceshub-512x512.png';
+favicon.href = 'https://menupriceshub.in/favicon-96x96.png';
 document.head.appendChild(favicon);
 
 
