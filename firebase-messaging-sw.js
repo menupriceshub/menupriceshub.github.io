@@ -13,43 +13,19 @@ firebase.initializeApp({
 const messaging = firebase.messaging();
 
 // Background notification
+// Agar message me "notification" (title/body) hai, to Chrome/Firebase use khud dikha deta hai.
+// Dobara showNotification karne se notification 2 baar aati hai, isliye sirf data-only message par dikhao.
 messaging.onBackgroundMessage((payload) => {
-  console.log("Background message:", payload);
+  if (payload.notification) return;
 
-  const notificationTitle =
-    payload.notification?.title || "New Notification";
-
-  const notificationOptions = {
-    body: payload.notification?.body || "",
-    icon: "/icon-192.png",
-    badge: "/icon-192.png",
-    image: payload.notification?.image,
-    data: payload.data || {}
-  };
-
-  self.registration.showNotification(
-    notificationTitle,
-    notificationOptions
-  );
+  const data = payload.data || {};
+  self.registration.showNotification(data.title || "New Notification", {
+    body: data.body || "",
+    icon: "/menupriceshub-192x192.png",
+    badge: "/menupriceshub-192x192.png",
+    image: data.image,
+    data: data
+  });
 });
 
-// Notification click
-self.addEventListener("notificationclick", (event) => {
-  event.notification.close();
-
-  const url = event.notification.data?.link || "/";
-
-  event.waitUntil(
-    clients.matchAll({ type: "window", includeUncontrolled: true })
-      .then((clientList) => {
-        for (const client of clientList) {
-          if (client.url === url && "focus" in client) {
-            return client.focus();
-          }
-        }
-        if (clients.openWindow) {
-          return clients.openWindow(url);
-        }
-      })
-  );
-});
+// Click ka kaam sw.js me hai (wo Firebase se pehle chalta hai).
