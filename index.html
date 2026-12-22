@@ -687,5 +687,77 @@ question.parentElement.classList.toggle('active');
 });
 </script>
 
+<script>
+  /* MenuPricesHub - Christmas logo (sirf header ke logo par)
+   Santa hat + logo ke aas-paas halki baraf. 10 Dec se 3 Jan tak apne aap chalta hai.
+   Testing: ?xmas=1 (ON), ?xmas=0 (OFF)
+*/
+(function () {
+  "use strict";
+  var q = location.search, now = new Date(), m = now.getMonth() + 1, d = now.getDate();
+  var inSeason = (m === 12 && d >= 10) || (m === 1 && d <= 3);
+  if (/[?&]xmas=0/.test(q)) return;
+  if (!inSeason && !/[?&]xmas=1/.test(q)) return;
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var css = "\
+  .logo{position:relative;display:inline-block}\
+  .logo .menulogotext1{color:#c62828!important}\
+  .logo .menulogotext2{color:#1b5e20!important}\
+  .logo .menulogotext3{color:#c62828!important}\
+  .mph-hat{position:absolute;left:-9px;top:-13px;width:26px;height:22px;pointer-events:none;\
+    transform-origin:70% 100%;transform:rotate(-14deg);overflow:visible;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}\
+  .mph-hat.swing{animation:mphSwing 3s ease-in-out infinite}\
+  @keyframes mphSwing{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(-6deg)}}\
+  .mph-flakes{position:absolute;left:0;right:0;top:-6px;height:34px;overflow:hidden;pointer-events:none}\
+  .mph-f{position:absolute;top:-6px;width:4px;height:4px;border-radius:50%;background:#9ec5ff;\
+    box-shadow:0 0 3px #bcd8ff;opacity:0;animation:mphFall 3.2s linear infinite}\
+  @keyframes mphFall{0%{transform:translate(0,0);opacity:0}15%{opacity:.95}\
+    100%{transform:translate(var(--x),38px);opacity:0}}";
+  var st = document.createElement("style");
+  st.textContent = css;
+  document.head.appendChild(st);
+
+  function build() {
+    var logo = document.querySelector(".logo");
+    if (!logo) return false;
+    if (logo.querySelector(".mph-hat")) return true;
+
+    var ns = "http://www.w3.org/2000/svg";
+    var s = document.createElementNS(ns, "svg");
+    s.setAttribute("viewBox", "0 0 52 44");
+    s.setAttribute("class", "mph-hat" + (reduce ? "" : " swing"));
+    s.setAttribute("aria-hidden", "true");
+    s.innerHTML =
+      '<path d="M6 36 C8 14 24 4 40 8 C34 14 36 26 46 36 Z" fill="#d32f2f"/>' +
+      '<path d="M6 36 C8 14 24 4 40 8 C30 16 24 26 22 36 Z" fill="#b71c1c" opacity=".35"/>' +
+      '<rect x="3" y="33" width="46" height="9" rx="4.5" fill="#fff" stroke="#b0bec5" stroke-width="1.6"/>' +
+      '<circle cx="42" cy="9" r="5.5" fill="#fff" stroke="#b0bec5" stroke-width="1.6"/>';
+    logo.appendChild(s);
+
+    if (!reduce) {
+      var w = document.createElement("span");
+      w.className = "mph-flakes";
+      w.setAttribute("aria-hidden", "true");
+      for (var i = 0; i < 9; i++) {
+        var f = document.createElement("i");
+        f.className = "mph-f";
+        f.style.left = (4 + i * 11) + "%";
+        f.style.animationDelay = (i * 0.37) + "s";
+        f.style.animationDuration = (2.6 + (i % 3) * 0.7) + "s";
+        f.style.setProperty("--x", (i % 2 ? 7 : -7) + "px");
+        w.appendChild(f);
+      }
+      logo.appendChild(w);
+    }
+    return true;
+  }
+
+  var tries = 0;
+  (function wait() { if (!build() && tries++ < 40) setTimeout(wait, 150); })();
+})();
+    </script>
+
+  
  </body>
 </html>
