@@ -306,13 +306,12 @@ mphReady.then(function () { if (mphSkip) return;
 
 
 
-
-
 /* MenuPricesHub - Christmas Logo Effect
-   Santa Hat + Light Snowfall
+   Santa Hat + Snow Dots + ❄️ Snowflakes
    Active: 10 December to 3 January
    Testing: ?xmas=1 (ON), ?xmas=0 (OFF)
 */
+
 (function () {
   "use strict";
 
@@ -342,7 +341,11 @@ mphReady.then(function () { if (mphSkip) return;
     border-radius:50%;background:#9ec5ff;box-shadow:0 0 3px #bcd8ff;\
     opacity:0;animation:mphFall 3.2s linear infinite}\
   @keyframes mphFall{0%{transform:translate(0,0);opacity:0}\
-    15%{opacity:.95}100%{transform:translate(var(--x),38px);opacity:0}}";
+    15%{opacity:.95}100%{transform:translate(var(--x),38px);opacity:0}}\
+  .mph-snowflake{position:absolute;top:-12px;font-size:10px;\
+    opacity:0;pointer-events:none;animation:mphSnowFall 4s linear infinite}\
+  @keyframes mphSnowFall{0%{transform:translateY(0) rotate(0deg);opacity:0}\
+    15%{opacity:.8}100%{transform:translateY(40px) rotate(100deg);opacity:0}}";
 
   var st = document.createElement("style");
   st.textContent = css;
@@ -374,6 +377,7 @@ mphReady.then(function () { if (mphSkip) return;
       w.className = "mph-flakes";
       w.setAttribute("aria-hidden", "true");
 
+      // 9 small falling snow dots
       for (var i = 0; i < 9; i++) {
         var f = document.createElement("i");
         f.className = "mph-f";
@@ -383,6 +387,16 @@ mphReady.then(function () { if (mphSkip) return;
         f.style.setProperty("--x", (i % 2 ? 7 : -7) + "px");
         w.appendChild(f);
       }
+
+      // 2 animated ❄️ snowflakes
+      [25, 75].forEach(function (pos, i) {
+        var snow = document.createElement("span");
+        snow.className = "mph-snowflake";
+        snow.textContent = "❄️";
+        snow.style.left = pos + "%";
+        snow.style.animationDelay = (i * 2) + "s";
+        w.appendChild(snow);
+      });
 
       logo.appendChild(w);
     }
@@ -399,6 +413,8 @@ mphReady.then(function () { if (mphSkip) return;
   })();
 
 })();
+
+
 
 
 
