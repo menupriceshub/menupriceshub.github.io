@@ -96,7 +96,7 @@ image.id = "img-slide1";
       if (diff > 50) current = (current + 1) % total;
       else if (diff < -50) current = (current - 1 + total) % total;
       updateSlider();
-      autoSlide = setInterval(nextSlide, 5000);
+      autoSlide = setInterval(nextSlide, 8000);
     });
   }
 
