@@ -954,4 +954,14 @@ color:white;
 }
 
 
+/* TV / short landscape screens */
+@media (max-height:640px) and (min-width:769px){
+  .hero-slider,.elb-hero-slider{height:calc(100vh - 100px);min-height:300px}
+  .top-slider-content{padding:18px 24px 18px 64px;max-width:480px}
+  .top-slider-content h1,.top-slider-content h2{font-size:32px;margin-bottom:8px}
+  .top-slider-content p{font-size:15px;margin-bottom:12px}
+  .slide-action-btn{padding:10px 20px;font-size:14px}
+}
+
+
 
