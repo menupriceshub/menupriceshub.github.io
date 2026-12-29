@@ -1,0 +1,147 @@
+name: Update year to 2027 and sitemap date
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run (sirf report dikhao, kuch change/commit mat karo)"
+        type: boolean
+        default: true
+      lastmod:
+        description: "Sitemap lastmod: changed = sirf badle hue pages, all = sab pages, none = mat badlo"
+        type: choice
+        options:
+          - changed
+          - all
+          - none
+        default: changed
+      include_blog:
+        description: "Blog posts me bhi 2026 ko 2027 karo (default: nahi)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Replace 2026 with 2027 and update sitemap
+        env:
+          LASTMOD: ${{ inputs.lastmod }}
+          INCLUDE_BLOG: ${{ inputs.include_blog }}
+        run: |
+          cat > /tmp/update_year.py <<'PY'
+          import os, re, sys, datetime
+
+          OLD, NEW = "2026", "2027"
+          LASTMOD = os.environ.get("LASTMOD", "changed")
+          INCLUDE_BLOG = os.environ.get("INCLUDE_BLOG", "false") == "true"
+          SITE = "https://menupriceshub.in"
+
+          SKIP_DIRS = {".git", ".github", "node_modules"}
+          if not INCLUDE_BLOG:
+              SKIP_DIRS.add("blog")
+          SKIP_FILES = {"sitemap.xml", "CNAME", "sw.js", "firebase-messaging-sw.js"}
+          EXTS = (".html", ".js", ".json", ".txt")
+
+          # 2026 sirf tab badlo jab wo URL / file name / date (2026-08-21) ka hissa na ho
+          PAT = re.compile(r"(?<![\w\-/.])2026(?![\w\-/])")
+          MONTH = re.compile(
+              r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(?:\d{1,2}(?:st|nd|rd|th)?,?\s+)?$"
+          )
+
+          def fix_line(line):
+              def rep(m):
+                  before = line[max(0, m.start() - 20):m.start()]
+                  if MONTH.search(before):      # "August 2026", "Dec 23, 2026" = asli tareekh, mat badlo
+                      return m.group(0)
+                  return NEW
+              return PAT.sub(rep, line)
+
+          changed = []
+          for root, dirs, files in os.walk("."):
+              dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+              for f in files:
+                  if f in SKIP_FILES or not f.endswith(EXTS):
+                      continue
+                  p = os.path.join(root, f)
+                  try:
+                      text = open(p, encoding="utf-8").read()
+                  except Exception:
+                      continue
+                  if OLD not in text:
+                      continue
+                  out, n = [], 0
+                  for line in text.splitlines(keepends=True):
+                      if not INCLUDE_BLOG and "/blog/" in line:
+                          out.append(line)      # blog links wali lines (llms.txt etc.) jyon ki tyon
+                          continue
+                      new = fix_line(line)
+                      if new != line:
+                          n += 1
+                      out.append(new)
+                  if n:
+                      open(p, "w", encoding="utf-8").write("".join(out))
+                      changed.append((p[2:], n))
+
+          print(f"Year changed in {len(changed)} files")
+          for p, n in sorted(changed)[:15]:
+              print(f"  {p}  ({n} lines)")
+          if len(changed) > 15:
+              print(f"  ... aur {len(changed) - 15} files")
+
+          # ---------- sitemap lastmod ----------
+          def to_url(path):
+              if path == "index.html":
+                  return SITE + "/"
+              if path.endswith("/index.html"):
+                  return SITE + "/" + path[: -len("index.html")]
+              return SITE + "/" + path
+
+          now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S+00:00")
+          touched = {to_url(p) for p, _ in changed}
+          sm = open("sitemap.xml", encoding="utf-8").read()
+          count = 0
+
+          def fix_block(m):
+              global count
+              block = m.group(0)
+              loc = re.search(r"<loc>([^<]+)</loc>", block)
+              if not loc:
+                  return block
+              if LASTMOD == "all" or (LASTMOD == "changed" and loc.group(1).strip() in touched):
+                  new = re.sub(r"<lastmod>[^<]*</lastmod>", f"<lastmod>{now}</lastmod>", block)
+                  if new != block:
+                      count += 1
+                  return new
+              return block
+
+          if LASTMOD != "none":
+              sm = re.sub(r"<url>.*?</url>", fix_block, sm, flags=re.S)
+              open("sitemap.xml", "w", encoding="utf-8").write(sm)
+          print(f"Sitemap lastmod updated for {count} URLs (mode: {LASTMOD}) -> {now}")
+          PY
+          python3 /tmp/update_year.py | tee /tmp/report.txt
+          {
+            echo "### Year 2026 -> 2027"
+            echo '```'
+            cat /tmp/report.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit and push
+        if: ${{ inputs.dry_run == false }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Kuch change nahi hua"
+          else
+            git commit -m "Update year to 2027 and refresh sitemap lastmod"
+            git push
+          fi
