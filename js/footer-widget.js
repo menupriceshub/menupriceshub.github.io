@@ -66,7 +66,7 @@ loading="lazy">
 
 
 <div class="footer-bottom">
-© 2026 MenuPricesHub. All Rights Reserved.
+© 2027 MenuPricesHub. All Rights Reserved.
 </div>
 
 <br><br>
