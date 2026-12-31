@@ -126,7 +126,7 @@ function renderPopular(data, sectionId, category, city, limit) {
                 <span class="restaurant-stars">${generateStars(r.rating)}</span>
               </div>
 
-              <a href="/restaurants/${r.url}" class="restaurant-btn">View</a>
+              <a href="/restaurants/${r.url}/" class="restaurant-btn">View</a>
             </div>
           </div>
         </div>

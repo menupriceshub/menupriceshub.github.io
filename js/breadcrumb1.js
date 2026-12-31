@@ -78,7 +78,7 @@
     // Current page URL
     let itemUrl = schemaUrl;
 
-    if (index < path.length - 1) {
+    if (index < path.length - 1 || !/\.html$/.test(part)) {
       itemUrl += "/";
     }
 

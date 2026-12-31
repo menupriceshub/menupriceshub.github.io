@@ -98,7 +98,7 @@ function renderCategory(data, section, category) {
                   </span>
                 </div>
 
-                <a href="/restaurants/${r.url}" class="catrest-btn">
+                <a href="/restaurants/${r.url}/" class="catrest-btn">
                   View
                 </a>
 
