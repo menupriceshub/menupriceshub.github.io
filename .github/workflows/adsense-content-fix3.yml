@@ -1,0 +1,421 @@
+name: AdSense content fix v2 (500+ words, What to order, FAQ, links)
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run (sirf report dikhao, commit mat karo)"
+        type: boolean
+        default: true
+      noindex_thin:
+        description: "Jin city/category pages par 500 words ho hi nahi sakte (1-2 restaurant) unpar noindex lagao"
+        type: boolean
+        default: false
+      checked_label:
+        description: "Prices kab check kiye (sach likho, jaise: December 2026)"
+        type: string
+        default: "December 2026"
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build static content and fix broken links
+        env:
+          CHECKED: ${{ inputs.checked_label }}
+          NOINDEX_THIN: ${{ inputs.noindex_thin }}
+        run: |
+          cat > /tmp/adsense_fix.py <<'PY'
+          import os, re, json, glob, html, collections, statistics
+
+          CHECKED = os.environ.get("CHECKED", "December 2026").strip() or "December 2026"
+          NOINDEX = os.environ.get("NOINDEX_THIN", "false") == "true"
+          MINW = 500
+
+          def slugify(s):
+              s = re.sub(r"[^\w\s-]", "", str(s).lower())
+              return re.sub(r"[\s_]+", "-", s).strip("-")
+
+          def money(v):
+              m = re.search(r"\d+(?:\.\d+)?", str(v or "").replace(",", ""))
+              return float(m.group()) if m else None
+
+          def fmt(x):
+              return ("$%.2f" % x).replace(".00", "")
+
+          def esc(s):
+              return html.escape(str(s), quote=True)
+
+          def load(p):
+              with open(p, encoding="utf-8") as f:
+                  return json.load(f)
+
+          def words(path):
+              t = re.sub(r"<script.*?</script>|<style.*?</style>|<!--.*?-->|<[^>]+>", " ", open(path, encoding="utf-8", errors="ignore").read(), flags=re.S)
+              return len(t.split())
+
+          DRINK = re.compile(r"drink|beverage|wine|beer|cocktail|spirit|liquor|soda|coffee|tea\b|juice|bottle|shake|milk|water|cider|brew", re.I)
+          EXTRA = re.compile(r"side|extra|add|sauce|condiment|dressing|kid|topping|modif", re.I)
+
+          R = load("data/restaurants.json")
+          R = R if isinstance(R, list) else R.get("restaurants", [])
+          for r in R:
+              cats = r.get("category") or []
+              if isinstance(cats, str):
+                  cats = [c.strip() for c in cats.split(",") if c.strip()]
+              r["_cats"] = cats
+              r["_cslug"] = slugify(r.get("city", ""))
+              r["_slugs"] = {slugify(c) for c in cats}
+              items = []
+              tp = "data/restaurant-table/%s.json" % r.get("id")
+              if os.path.exists(tp):
+                  d = load(tp)
+                  items = d["items"] if isinstance(d, dict) else d
+              pr = []
+              for i in items:
+                  v = money(i.get("price"))
+                  if v is not None and i.get("name"):
+                      pr.append({"name": str(i["name"]).strip(), "cat": (i.get("category") or "Other"), "p": v, "ps": str(i["price"]).strip()})
+              r["_items"] = pr
+              r["_n"] = len(items)
+              r["_ncat"] = len({x["cat"] for x in pr})
+
+          def stat(r):
+              p = [x["p"] for x in r["_items"]]
+              return (min(p), max(p), sum(p) / len(p)) if p else None
+
+          allavg = [stat(r)[2] for r in R if stat(r)]
+          SITEAVG = sum(allavg) / len(allavg) if allavg else None
+
+          def hours_text(r):
+              h = r.get("hours")
+              if isinstance(h, str):
+                  try:
+                      h = json.loads(h.replace("'", '"'))
+                  except Exception:
+                      h = None
+              if not isinstance(h, list) or not h:
+                  return ""
+              groups = []
+              for d in h:
+                  day, tm = d.get("day", ""), str(d.get("time", "")).strip()
+                  if groups and groups[-1][2] == tm:
+                      groups[-1][1] = day
+                  else:
+                      groups.append([day, day, tm])
+              out = []
+              for a, b, tm in groups:
+                  out.append("%s%s: %s" % (a, "" if a == b else " to " + b, tm))
+              return "; ".join(out)
+
+          def put(page, block, marker, anchors):
+              s = open(page, encoding="utf-8").read()
+              start, end = "<!--%s-START-->" % marker, "<!--%s-END-->" % marker
+              wrapped = start + "\n" + block + "\n" + end
+              if start in s:
+                  s2 = re.sub(re.escape(start) + r".*?" + re.escape(end), lambda m: wrapped, s, flags=re.S)
+              else:
+                  m = None
+                  for rx in anchors:
+                      m = re.search(rx, s)
+                      if m:
+                          break
+                  if not m:
+                      print("  (anchor nahi mila:", page + ")")
+                      return False
+                  s2 = s[:m.start()] + wrapped + "\n" + s[m.start():]
+              if s2 != s:
+                  open(page, "w", encoding="utf-8").write(s2)
+                  return True
+              return False
+
+          CSS = ("<style>.mph-static{margin:18px 0;padding:16px 18px;background:#fff;border:1px solid #eee;"
+                 "border-radius:12px;line-height:1.65;font-size:15px;color:#333}"
+                 ".mph-static h2{font-size:20px;margin:0 0 8px}.mph-static h3{font-size:16px;margin:14px 0 4px}"
+                 ".mph-static p{margin:6px 0}.mph-static ul{margin:6px 0 6px 18px;padding:0}"
+                 ".mph-static table{width:100%;border-collapse:collapse;margin:8px 0}"
+                 ".mph-static th,.mph-static td{padding:6px;border-bottom:1px solid #eee;text-align:left}"
+                 ".mph-static td:last-child,.mph-static th:last-child{text-align:right}"
+                 ".mph-static a{color:#6a3fc8}</style>")
+
+          def pick_table(r):
+              it = r["_items"]
+              if not it:
+                  return []
+              chosen, seen = [], set()
+              def add(x):
+                  k = (x["name"].lower(), x["ps"])
+                  if k not in seen and len(chosen) < 8:
+                      seen.add(k)
+                      chosen.append(x)
+              feat = r.get("menu")
+              if isinstance(feat, list):
+                  for f in feat:
+                      nm = str(f.get("name", "")).lower()
+                      for x in it:
+                          if nm and (nm in x["name"].lower() or x["name"].lower() in nm):
+                              add(x)
+                              break
+              food = [x for x in it if not DRINK.search(x["cat"]) and not EXTRA.search(x["cat"]) and x["p"] >= 2] or it
+              add(min(food, key=lambda x: x["p"]))
+              add(max(food, key=lambda x: x["p"]))
+              bycat = collections.defaultdict(list)
+              for x in food:
+                  bycat[x["cat"]].append(x)
+              for c, xs in sorted(bycat.items(), key=lambda kv: -len(kv[1])):
+                  xs = sorted(xs, key=lambda x: x["p"])
+                  add(xs[len(xs) // 2])
+              return chosen
+
+          # ---------------- restaurant pages ----------------
+          low = []
+          done_r = 0
+          for r in R:
+              page = "restaurants/%s/index.html" % r["url"]
+              if not os.path.exists(page):
+                  continue
+              name, city = r["name"], r.get("city", "")
+              cats = ", ".join(r["_cats"])
+              st = stat(r)
+              it = r["_items"]
+              food = [x for x in it if not DRINK.search(x["cat"]) and not EXTRA.search(x["cat"]) and x["p"] >= 2] or it
+              P = ['<section class="mph-static" id="at-a-glance"><h2>%s Menu Prices at a Glance (%s)</h2>' % (esc(name), esc(city))]
+              intro = "%s is in %s." % (esc(name), esc(city))
+              if cats:
+                  intro += " Type of food: %s." % esc(cats)
+              if st:
+                  intro += (" This page lists %d menu items in %d categories, with prices from %s to %s and an average listed price of about %s."
+                            % (r["_n"], r["_ncat"], fmt(st[0]), fmt(st[1]), fmt(st[2])))
+              P.append("<p>%s See the full price list below for every item.</p>" % intro)
+              if 'id="quick-prices"' not in open(page, encoding="utf-8").read().split("<!--MPH-GLANCE-START-->")[0]:
+                  rows = pick_table(r)
+                  if rows:
+                      P.append("<table><thead><tr><th>Item</th><th>Category</th><th>Price</th></tr></thead><tbody>")
+                      for x in rows:
+                          P.append("<tr><td>%s</td><td>%s</td><td>%s</td></tr>" % (esc(x["name"]), esc(x["cat"]), esc(x["ps"])))
+                      P.append("</tbody></table>")
+              det = []
+              if r.get("location"):
+                  det.append("<strong>Location:</strong> %s" % esc(r["location"]))
+              if r.get("phone"):
+                  det.append("<strong>Phone:</strong> %s" % esc(r["phone"]))
+              if r.get("website"):
+                  w = str(r["website"])
+                  det.append('<strong>Official website:</strong> <a href="%s" rel="nofollow noopener" target="_blank">%s</a>' % (esc(w), esc(re.sub(r"^https?://(www\.)?|/$", "", w))))
+              if det:
+                  P.append("<p>%s</p>" % " &middot; ".join(det))
+              ht = hours_text(r)
+              if ht:
+                  P.append("<p><strong>Opening hours listed:</strong> %s. Hours can change on holidays, so check before you go.</p>" % esc(ht))
+              # menu categories
+              bycat = collections.defaultdict(list)
+              for x in it:
+                  bycat[x["cat"]].append(x)
+              if len(bycat) > 1:
+                  P.append("<h3>Menu categories and price ranges at %s</h3>" % esc(name))
+                  P.append("<ul>")
+                  for c, xs in sorted(bycat.items(), key=lambda kv: -len(kv[1]))[:8]:
+                      ps = [x["p"] for x in xs]
+                      ex = sorted(xs, key=lambda x: x["p"])
+                      sample = ", ".join("%s (%s)" % (esc(x["name"]), esc(x["ps"])) for x in (ex[0], ex[-1]) if True) if len(xs) > 1 else "%s (%s)" % (esc(xs[0]["name"]), esc(xs[0]["ps"]))
+                      P.append("<li><strong>%s</strong>: %d item%s, %s to %s. For example %s.</li>" %
+                               (esc(c), len(xs), "" if len(xs) == 1 else "s", fmt(min(ps)), fmt(max(ps)), sample))
+                  P.append("</ul>")
+              # what to order
+              P.append("<h3>What to order at %s</h3>" % esc(name))
+              w = []
+              feat = [f.get("name") for f in (r.get("menu") or []) if isinstance(f, dict) and f.get("name")]
+              if feat:
+                  w.append("The popular items highlighted for %s on this page include %s. These are a good starting point if it is your first visit." % (esc(name), esc(", ".join(feat[:4]))))
+              if food:
+                  cheap = sorted(food, key=lambda x: x["p"])[:2]
+                  w.append("For the best value on the menu, look at %s. If you want to splurge, the highest-priced food item listed is %s at %s." %
+                           (" and ".join("%s (%s)" % (esc(x["name"]), esc(x["ps"])) for x in cheap), esc(max(food, key=lambda x: x["p"])["name"]), esc(max(food, key=lambda x: x["p"])["ps"])))
+              rs_ = str(r.get("reviewSummary") or "").strip()
+              if len(rs_.split()) > 10:
+                  w.append("What reviewers say: %s" % esc(rs_))
+              if w:
+                  P.append("<p>%s</p>" % " ".join(w))
+              # source
+              src = "Menu source: the official website of %s" % esc(name)
+              if r.get("website"):
+                  src += ' (<a href="%s" rel="nofollow noopener" target="_blank">%s</a>)' % (esc(r["website"]), esc(re.sub(r"^https?://(www\.)?|/$", "", str(r["website"]))))
+              P.append("<p><strong>%s.</strong> Prices last checked: %s. Restaurant menu prices change often, so confirm with the restaurant before you visit.</p>" % (src, esc(CHECKED)))
+              P.append("</section>")
+              if put(page, CSS + "\n" + "\n".join(P), "MPH-GLANCE", [r'<section id="menu"', r'<section id="photos"', r'<section id="location"', r'<section id="overview"']):
+                  done_r += 1
+              wc = words(page)
+              if wc < MINW:
+                  low.append((wc, r["url"], r["_n"]))
+          print("Restaurant pages updated:", done_r)
+          allw = [words("restaurants/%s/index.html" % r["url"]) for r in R if os.path.exists("restaurants/%s/index.html" % r["url"])]
+          print("Restaurant page words: min %d, median %d | under %d words: %d" % (min(allw), statistics.median(allw), MINW, len(low)))
+          for wc, u, n in sorted(low)[:12]:
+              print("   %s: %d words (only %d menu items in data)" % (u, wc, n))
+
+          # ---------------- city / category pages ----------------
+          def group_block(title, rs, kind, label):
+              n = len(rs)
+              P = ['<section class="mph-static"><h2>%s</h2>' % esc(title)]
+              allp = [x["p"] for r in rs for x in r["_items"]]
+              cc = collections.Counter(c for r in rs for c in r["_cats"])
+              cities = collections.Counter(r.get("city", "") for r in rs)
+              if kind == "city":
+                  intro = ("MenuPricesHub lists %d restaurant%s in %s with menu prices, addresses and ratings." % (n, "" if n == 1 else "s", esc(label)))
+                  if cc:
+                      intro += " The food here includes %s." % esc(", ".join(c.lower() for c, _ in cc.most_common(5)))
+              else:
+                  intro = ("MenuPricesHub lists %d %s restaurant%s, including places in %s." % (n, esc(label.lower()), "" if n == 1 else "s", esc(", ".join(c for c, _ in cities.most_common(5)))))
+              if allp:
+                  intro += " Across these restaurants, menu items are listed from %s to %s, and the average listed price is about %s." % (fmt(min(allp)), fmt(max(allp)), fmt(sum(allp) / len(allp)))
+              P.append("<p>%s Prices last checked: %s.</p>" % (intro, esc(CHECKED)))
+              for r in rs[:12]:
+                  st = stat(r)
+                  feat = [f.get("name") for f in (r.get("menu") or []) if isinstance(f, dict) and f.get("name")]
+                  t = "%s is a %s spot%s." % (esc(r["name"]), esc((", ".join(r["_cats"]) or "restaurant").lower()), (" at %s" % esc(r["location"])) if r.get("location") else "")
+                  if st:
+                      t += " Items on its menu page range from %s to %s (average about %s)." % (fmt(st[0]), fmt(st[1]), fmt(st[2]))
+                  if feat:
+                      t += " Popular items: %s." % esc(", ".join(feat[:3]))
+                  if r.get("rating") and r.get("totalrating"):
+                      t += " Rated %s out of 5." % esc(r["rating"])
+                  P.append('<h3><a href="/restaurants/%s/">%s menu and prices</a></h3><p>%s</p>' % (esc(r["url"]), esc(r["name"]), t))
+              # best-of lines
+              ranked = [r for r in rs if stat(r)]
+              if len(ranked) >= 2:
+                  cheap = min(ranked, key=lambda r: stat(r)[2])
+                  dear = max(ranked, key=lambda r: stat(r)[2])
+                  rated = [r for r in rs if re.fullmatch(r"[\d.]+", str(r.get("rating", "")))]
+                  P.append("<h3>Cheapest and most expensive</h3><p>Based on average listed menu prices, %s has the lowest average (%s) and %s has the highest (%s)." %
+                           (esc(cheap["name"]), fmt(stat(cheap)[2]), esc(dear["name"]), fmt(stat(dear)[2])) +
+                           ((" The highest-rated is %s (%s out of 5)." % (esc(max(rated, key=lambda r: float(r["rating"]))["name"]), esc(max(rated, key=lambda r: float(r["rating"]))["rating"]))) if rated else "") + "</p>")
+              # FAQ
+              P.append("<h3>Frequently asked questions</h3>")
+              where = esc(label) if kind == "city" else "the USA"
+              P.append("<p><strong>How many %srestaurants are listed %s?</strong> MenuPricesHub currently lists %d %s.</p>" %
+                       ("" if kind == "city" else esc(label.lower()) + " ", ("in " + where) if kind == "city" else "on MenuPricesHub", n, "restaurant" if n == 1 else "restaurants"))
+              if allp:
+                  P.append("<p><strong>How much do menu items cost here?</strong> Listed items range from %s to %s, with an average of about %s. Exact prices differ by restaurant and dish.</p>" % (fmt(min(allp)), fmt(max(allp)), fmt(sum(allp) / len(allp))))
+              if len(ranked) >= 2:
+                  P.append("<p><strong>Which restaurant is the cheapest?</strong> By average listed price, %s is the cheapest at about %s.</p>" % (esc(cheap["name"]), fmt(stat(cheap)[2])))
+              P.append("<p><strong>How do I see the full menu?</strong> Open any restaurant above. Each page has the full price list, photos, opening hours and reviews.</p>")
+              P.append("<p><strong>Are these prices up to date?</strong> We last checked them in %s. Restaurants change prices often, so confirm with the restaurant before you visit.</p>" % esc(CHECKED))
+              P.append("</section>")
+              return CSS + "\n" + "\n".join(P)
+
+          # ---------- 4) Broken internal links ----------
+          REMAP = {"/burger": "/categories/burgers/", "/cafe": "/categories/cafe/", "/desserts": "/categories/desserts/"}
+          def exists(u):
+              p = u.split("#")[0].split("?")[0].lstrip("/")
+              return p == "" or any(os.path.isfile(c) for c in (p, p + "index.html", p.rstrip("/") + "/index.html", p + ".html"))
+          fixed = unl = 0
+          left = collections.Counter()
+          for page in glob.glob("**/*.html", recursive=True):
+              if page.startswith(".git"):
+                  continue
+              s = open(page, encoding="utf-8", errors="ignore").read()
+              def fix(m):
+                  global fixed, unl
+                  u = m.group(2)
+                  if u.startswith("/") and "$" not in u and not re.search(r"\.(css|js|png|jpe?g|webp|svg|ico|json|xml|txt|pdf)(\?|$)", u) and not exists(u):
+                      tgt = REMAP.get(u) or (("/categories/%s/" % u.strip("/")) if re.fullmatch(r"/[a-z-]+", u) and os.path.isdir("categories/" + u.strip("/")) else None)
+                      if tgt:
+                          fixed += 1
+                          return m.group(1) + tgt + m.group(3)
+                      if u.endswith("-menu-prices.html"):
+                          unl += 1
+                          return "\x00UNLINK\x00" + m.group(0)
+                      left[u] += 1
+                  return m.group(0)
+              s2 = re.sub(r'(<a\b[^>]*?href=")(/[^"]*)(")', fix, s)
+              # unlink marked anchors: keep the text, drop the <a>
+              s2 = re.sub(r"\x00UNLINK\x00<a\b[^>]*>(.*?)</a>", r"\1", s2, flags=re.S)
+              s2 = s2.replace("\x00UNLINK\x00", "")
+              if s2 != s:
+                  open(page, "w", encoding="utf-8").write(s2)
+          print("Broken links: remapped %d, unlinked %d, left alone %s" % (fixed, unl, dict(left)))
+
+          # ---------- 5) Explore Now button: pure HTML anchor (no JS) ----------
+          ex = 0
+          for page in glob.glob("cities/*/index.html") + glob.glob("categories/*/index.html"):
+              s = open(page, encoding="utf-8", errors="ignore").read()
+              if 'id="category-section1"' in s and '<a href="#" class="slide-action-btn">' in s:
+                  s = s.replace('<a href="#" class="slide-action-btn">', '<a href="#category-section1" class="slide-action-btn">')
+                  open(page, "w", encoding="utf-8").write(s)
+                  ex += 1
+          print("Explore Now button fixed on %d pages" % ex)
+
+          thin = []
+          for page in glob.glob("cities/*/index.html"):
+              slug = page.split("/")[1]
+              rs = [x for x in R if x["_cslug"] == slug]
+              if not rs:
+                  continue
+              city = rs[0].get("city", slug)
+              put(page, group_block("Restaurants in %s: menu prices and what to order" % city, rs, "city", city), "MPH-CITY",
+                  [r'<h2 id="city-title"', r'<section class="popular-restaurants"', r'<section id="faq"'])
+              if words(page) < MINW:
+                  thin.append((page, words(page), len(rs)))
+          for page in glob.glob("categories/*/index.html"):
+              slug = page.split("/")[1]
+              rs = [x for x in R if slug in x["_slugs"]]
+              if not rs:
+                  continue
+              label = next((c for x in rs for c in x["_cats"] if slugify(c) == slug), slug.replace("-", " ").title())
+              put(page, group_block("%s restaurants: menu prices and what to order" % label, rs, "category", label), "MPH-CAT",
+                  [r'<section class="popular-restaurants"', r'<div id="category-restaurants-section"', r'<section class="mph-latest-wrap"', r'<section id="faq"'])
+              if words(page) < MINW:
+                  thin.append((page, words(page), len(rs)))
+          cw = [words(p) for p in glob.glob("cities/*/index.html")]
+          print("City pages: min %d, median %d, max %d | under %d words: %d of %d" % (min(cw), statistics.median(cw), max(cw), MINW, sum(1 for p, w, n in thin if p.startswith("cities/")), len(cw)))
+          kw = [words(p) for p in glob.glob("categories/*/index.html")]
+          print("Category pages: min %d, median %d, max %d | under %d words: %d" % (min(kw), statistics.median(kw), max(kw), MINW, sum(1 for p, w, n in thin if p.startswith("categories/"))))
+
+          # optional: noindex pages that cannot honestly reach the minimum
+          MARK = '<meta name="robots" content="noindex, follow"><!--MPH-NOINDEX-->'
+          if NOINDEX:
+              sm = open("sitemap.xml", encoding="utf-8").read()
+              cnt = 0
+              for page, wc, n in thin:
+                  s = open(page, encoding="utf-8").read()
+                  if "MPH-NOINDEX" not in s:
+                      s = re.sub(r"<head([^>]*)>", lambda m: m.group(0) + "\n" + MARK, s, count=1)
+                      open(page, "w", encoding="utf-8").write(s)
+                  loc = "https://menupriceshub.in/" + page[:-len("index.html")]
+                  sm2 = re.sub(r"<url>(?:(?!</url>).)*?<loc>%s</loc>.*?</url>\s*" % re.escape(loc), "", sm, flags=re.S)
+                  if sm2 != sm:
+                      cnt += 1
+                      sm = sm2
+              open("sitemap.xml", "w", encoding="utf-8").write(sm)
+              print("noindex lagaya: %d pages (sitemap se bhi hataye)" % len(thin))
+          else:
+              for page, wc, n in sorted(thin, key=lambda t: t[1])[:8]:
+                  print("   500 se kam: %s (%d words, %d restaurants)" % (page, wc, n))
+
+          PY
+          python3 /tmp/adsense_fix.py | tee /tmp/report.txt
+          {
+            echo "### AdSense content fix"
+            echo '```'
+            cat /tmp/report.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          git diff --stat | tail -1
+
+      - name: Commit and push
+        if: ${{ inputs.dry_run == false }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Kuch change nahi hua"
+          else
+            git commit -m "Add static page content (500+ words), What to order, city FAQ, fix links"
+            git push
+          fi
