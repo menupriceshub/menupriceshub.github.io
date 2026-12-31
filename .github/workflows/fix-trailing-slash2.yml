@@ -1,0 +1,59 @@
+name: Fix trailing slash links (Page with redirect)
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run (sirf report dikhao, commit mat karo)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Patch JS files
+        run: |
+          cat > /tmp/fix_slash.py <<'PY'
+          import re, sys
+
+          def patch(path, pattern, repl, label):
+              s = open(path, encoding="utf-8").read()
+              new, n = re.subn(pattern, repl, s)
+              if n == 0:
+                  print(f"SKIP  {path}: {label} (pattern nahi mila ya pehle se theek hai)")
+                  return
+              open(path, "w", encoding="utf-8").write(new)
+              print(f"FIXED {path}: {label} ({n} jagah)")
+
+          # 1) Breadcrumb schema: current page ka URL bhi trailing slash ke saath (.html pages chhodkar)
+          patch("js/breadcrumb1.js",
+                r'if\s*\(\s*index\s*<\s*path\.length\s*-\s*1\s*\)\s*\{\s*itemUrl\s*\+=\s*"/";\s*\}',
+                'if (index < path.length - 1 || !/\\.html$/.test(part)) {\n      itemUrl += "/";\n    }',
+                "breadcrumb schema last item")
+
+          # 2) City aur category pages ke restaurant cards: link ke end me /
+          for f in ("js/city1.js", "js/category1.js"):
+              patch(f, r'href="/restaurants/\$\{r\.url\}"', 'href="/restaurants/${r.url}/"', "restaurant card link")
+          PY
+          python3 /tmp/fix_slash.py
+          node --check js/breadcrumb1.js && node --check js/city1.js && node --check js/category1.js && echo "syntax ok"
+          git diff --stat
+
+      - name: Commit and push
+        if: ${{ inputs.dry_run == false }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Kuch change nahi hua"
+          else
+            git commit -m "Fix trailing slash in breadcrumb schema and restaurant card links"
+            git push
+          fi
